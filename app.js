@@ -27,6 +27,7 @@
   var specialPhoto = document.getElementById("special-photo");
   var specialTitle = document.getElementById("special-title");
   var specialName = document.getElementById("special-name");
+  var secretBadge = document.getElementById("secret-badge");
   var dateEl = document.getElementById("result-date");
   var omikujiBox = document.getElementById("omikuji-box");
   var revealEl = document.getElementById("reveal");
@@ -55,6 +56,7 @@
   var danmakuRank = "";
   var danmakuName = "";
   var danmakuPeak = false;
+  var danmakuMode = "";
   var skippedReveal = false;
   var tiltFrame = 0;
   var tiltOn = false;
@@ -204,17 +206,28 @@
   var DANMAKU_777 = ["77777777", "7777777777777", "777", "スリーセブンきた", "77777"];
   var DANMAKU_888 = ["88888888888", "88888888", "888"];
 
-  var DANMAKU_KYO = [
-    "どんまい",
-    "ついにレア",
-    "ここから上がるだけ",
-    "猫が守ってくれる",
-    "まだ慌てる時間じゃない",
-    "俺も大凶だった",
-    "よしよし",
-    "ネタ的には大吉",
-    "次はきっと大吉",
-    "ねこがついてるよ"
+  var DANMAKU_KYO = ["どんまい", "大凶…", "どんまい…", "大凶か…"];
+
+  var DANMAKU_SECRET = [
+    "まさかのシークレット！！",
+    "えっ大凶じゃないの？",
+    "シークレットきたぁぁぁ",
+    "大凶は当たりだった",
+    "どんでん返し",
+    "逆転勝利",
+    "うそだろ",
+    "隠しキャラきた",
+    "レアすぎて草",
+    "一番当たりじゃん",
+    "大凶引いてよかった…",
+    "{name}の素顔だ",
+    "これは自慢できる",
+    "スクショ不可避",
+    "2222222",
+    "8888888",
+    "シークレットレア！！",
+    "白銀きた",
+    "パールの光だ"
   ];
 
   function readDebug() {
@@ -273,7 +286,14 @@
   }
 
   function specialEntry(cat, rankName) {
-    var key = rankName === "超大吉" ? "chodaikichi" : rankName === "極大吉" ? "gokudaikichi" : "";
+    var key =
+      rankName === "超大吉"
+        ? "chodaikichi"
+        : rankName === "極大吉"
+          ? "gokudaikichi"
+          : rankName === "大凶"
+            ? "daikyo"
+            : "";
     var entry = key && cat && cat.special ? cat.special[key] : null;
     if (!entry || typeof entry.src !== "string" || typeof entry.title !== "string") return null;
     if (entry.src.indexOf("special/") !== 0 || entry.src.indexOf("..") !== -1) return null;
@@ -362,14 +382,19 @@
     }
   }
 
+  function rankLabel(fortune) {
+    return fortune.rank === "大凶" ? "大凶（シークレット）" : fortune.rank;
+  }
+
   function renderFortune(fortune) {
     slip.setAttribute("data-theme", fortune.theme);
-    slip.classList.remove("is-gacha-gold", "is-gacha-rainbow", "is-gacha-purple", "is-special");
+    slip.classList.remove("is-gacha-gold", "is-gacha-rainbow", "is-gacha-purple", "is-gacha-secret", "is-special");
     if (fortune.theme === "gold") slip.classList.add("is-gacha-gold");
     if (fortune.theme === "rainbow") slip.classList.add("is-gacha-rainbow");
     if (fortune.theme === "purple") slip.classList.add("is-gacha-purple");
+    if (fortune.theme === "secret") slip.classList.add("is-gacha-secret");
     if (fortune.special) slip.classList.add("is-special");
-    rankEl.textContent = fortune.rank;
+    rankEl.textContent = rankLabel(fortune);
     themeEl.textContent = fortune.colorName + "の運勢";
     verseEl.textContent = fortune.verse;
     colorEl.textContent = fortune.color;
@@ -387,6 +412,7 @@
       specialPhoto.alt = fortune.special.title;
       specialTitle.textContent = fortune.special.title;
       specialName.textContent = fortune.cat.name;
+      if (secretBadge) secretBadge.hidden = fortune.rank !== "大凶";
     } else {
       giverRow.hidden = false;
       specialArt.hidden = true;
@@ -394,6 +420,7 @@
       specialPhoto.alt = "";
       specialTitle.textContent = "";
       specialName.textContent = "";
+      if (secretBadge) secretBadge.hidden = true;
     }
     linesEl.replaceChildren();
     fortune.lines.forEach(function (line) {
@@ -436,7 +463,7 @@
 
     return {
       rank: rank.name,
-      theme: rank.theme,
+      theme: rank.name === "大凶" ? "secret" : rank.theme,
       colorName: rank.colorName,
       verse: pickFresh(rank.verses, recent.verses, 8),
       cat: cat,
@@ -501,8 +528,10 @@
     var colors =
       kind === "rainbow"
         ? ["#ff6b9d", "#ffd166", "#7ddea0", "#6ec6ff", "#c9a0ff", "#ffffff"]
-        : ["#ffe08a", "#fff6d2", "#f0c14a", "#ffffff", "#e0b03a"];
-    var count = kind === "rainbow" ? 64 : 42;
+        : kind === "secret"
+          ? ["#ffffff", "#f4f1ea", "#d9dee8", "#c5ccd8", "#eef3ff", "#f7fbff"]
+          : ["#ffe08a", "#fff6d2", "#f0c14a", "#ffffff", "#e0b03a"];
+    var count = kind === "rainbow" ? 64 : kind === "secret" ? 48 : 42;
     var i;
     var cx = width / 2;
     var cy = height * 0.42;
@@ -521,7 +550,8 @@
         rot: Math.random() * Math.PI,
         vr: -0.12 + Math.random() * 0.24,
         color: colors[i % colors.length],
-        star: i % 3 === 0,
+        star: kind === "secret" ? i % 4 === 0 : i % 3 === 0,
+        feather: kind === "secret" && i % 3 !== 0,
         life: 1
       });
     }
@@ -547,7 +577,11 @@
         ctx.rotate(p.rot);
         ctx.fillStyle = p.color;
         if (p.depth < 0.7) ctx.filter = "blur(1.2px)";
-        if (p.star) drawStar(ctx, p.r);
+        if (p.feather) {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.r * 0.55, p.r * 1.7, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (p.star) drawStar(ctx, p.r);
         else ctx.fillRect(-p.r, -p.r * 0.42, p.r * 2, p.r * 0.84);
         ctx.restore();
       });
@@ -583,8 +617,10 @@
     var colors =
       kind === "rainbow"
         ? ["#ff6b9d", "#ffd166", "#7ddea0", "#6ec6ff", "#c9a0ff", "#ffffff"]
-        : ["#ffe08a", "#fff6d2", "#f0c14a", "#ffffff"];
-    var count = kind === "rainbow" ? 28 : 18;
+        : kind === "secret"
+          ? ["#ffffff", "#e7edf6", "#cfd6e2", "#f7fbff"]
+          : ["#ffe08a", "#fff6d2", "#f0c14a", "#ffffff"];
+    var count = kind === "rainbow" ? 28 : kind === "secret" ? 22 : 18;
     var i;
     cardBits = [];
     for (i = 0; i < count; i += 1) {
@@ -617,9 +653,10 @@
   function pickDanmakuText(pool) {
     var roll = randomInt(100);
     var rare = danmakuRank === "極大吉" || danmakuRank === "超大吉";
+    var secret = danmakuRank === "大凶" && danmakuMode === "secret";
     if (rare && roll < 14) return DANMAKU_777[randomInt(DANMAKU_777.length)];
-    if ((rare || danmakuRank === "大吉") && roll < 28) return DANMAKU_222[randomInt(DANMAKU_222.length)];
-    if (rare && roll < 40) return DANMAKU_888[randomInt(DANMAKU_888.length)];
+    if ((rare || secret || danmakuRank === "大吉") && roll < 28) return DANMAKU_222[randomInt(DANMAKU_222.length)];
+    if ((rare || secret) && roll < 40) return DANMAKU_888[randomInt(DANMAKU_888.length)];
     return pool[randomInt(pool.length)];
   }
 
@@ -627,7 +664,7 @@
     if (rank === "極大吉") return DANMAKU_RARE.concat(DANMAKU_GOKU);
     if (rank === "超大吉") return DANMAKU_RARE.concat(DANMAKU_CHO);
     if (rank === "大吉") return DANMAKU_DAI;
-    if (rank === "大凶") return DANMAKU_KYO;
+    if (rank === "大凶") return danmakuMode === "secret" ? DANMAKU_SECRET : DANMAKU_KYO;
     return [];
   }
 
@@ -636,7 +673,7 @@
     if (rank === "極大吉") return narrow ? 40 : 52;
     if (rank === "超大吉") return narrow ? 16 : 22;
     if (rank === "大吉") return 8;
-    if (rank === "大凶") return 4;
+    if (rank === "大凶") return danmakuMode === "secret" ? (narrow ? 16 : 22) : 3;
     return 0;
   }
 
@@ -646,6 +683,7 @@
     danmakuStopAt = 0;
     danmakuLive = 0;
     danmakuPeak = false;
+    danmakuMode = "";
     danmakuRank = "";
     if (danmakuEl) danmakuEl.replaceChildren();
   }
@@ -658,8 +696,11 @@
     if (danmakuLive >= cap) return;
     var text = pickDanmakuText(pool).replace("{name}", danmakuName);
     var item = document.createElement("span");
-    var big = danmakuRank === "極大吉" ? randomInt(7) === 0 : danmakuRank === "超大吉" && randomInt(9) === 0;
-    var lanes = big ? 1 : danmakuRank === "極大吉" ? 11 : danmakuRank === "超大吉" ? 8 : 5;
+    var big =
+      danmakuRank === "極大吉"
+        ? randomInt(7) === 0
+        : (danmakuRank === "超大吉" || (danmakuRank === "大凶" && danmakuMode === "secret")) && randomInt(9) === 0;
+    var lanes = big ? 1 : danmakuRank === "極大吉" ? 11 : danmakuRank === "超大吉" || danmakuMode === "secret" ? 8 : 5;
     var lane = big ? 0 : randomInt(lanes);
     var top = big ? 38 + randomInt(16) : 6 + lane * (78 / lanes) + randomInt(4);
     var duration = big ? 3.8 + Math.random() * 0.8 : 2.5 + Math.random() * 1.1;
@@ -667,6 +708,8 @@
     item.className = "danmaku-item";
     if (danmakuRank === "超大吉" && randomInt(3) === 0) item.classList.add("is-gold");
     if (danmakuRank === "極大吉" && randomInt(3) !== 0) item.classList.add("is-rainbow");
+    if (danmakuRank === "大凶" && danmakuMode === "secret" && randomInt(3) !== 0) item.classList.add("is-silver");
+    if (danmakuRank === "大凶" && danmakuMode !== "secret") item.classList.add("is-gloom");
     if (big) item.classList.add("is-big");
     item.textContent = text;
     item.style.top = top + "%";
@@ -683,6 +726,7 @@
   function danmakuDelay() {
     if (danmakuRank === "極大吉") return danmakuPeak ? 36 : 120;
     if (danmakuRank === "超大吉") return 95;
+    if (danmakuRank === "大凶") return danmakuMode === "secret" ? 95 : 380;
     if (danmakuRank === "大吉") return 320;
     return 420;
   }
@@ -705,6 +749,7 @@
     danmakuRank = fortune.rank;
     danmakuName = fortune.cat.name;
     danmakuPeak = fortune.rank !== "極大吉";
+    danmakuMode = fortune.rank === "大凶" ? "gloom" : "";
     danmakuStopAt = Date.now() + holdMs;
     pumpDanmaku();
   }
@@ -779,7 +824,11 @@
       "is-burst",
       "is-banner",
       "is-hard-shake",
-      "is-shock"
+      "is-shock",
+      "reveal-secret",
+      "is-gloom",
+      "is-crack",
+      "is-secret-flip"
     );
     revealEl.hidden = true;
     revealBanner.textContent = "";
@@ -803,9 +852,9 @@
     shareStatus.textContent = "";
     if (fortune.special) {
       startTilt();
-      startCardBits(fortune.theme === "rainbow" ? "rainbow" : "gold");
+      startCardBits(fortune.theme === "rainbow" ? "rainbow" : fortune.theme === "secret" ? "secret" : "gold");
       if (danmakuRank === "極大吉") danmakuPeak = false;
-      danmakuStopAt = Date.now() + (fortune.rank === "極大吉" ? 4200 : 2800);
+      danmakuStopAt = Date.now() + (fortune.rank === "極大吉" ? 4200 : fortune.rank === "大凶" ? 3200 : 2800);
     } else {
       stopTilt();
       stopCardBits();
@@ -833,9 +882,10 @@
     clearDanmaku();
     showResult(fortune);
     if (!skipped && fortune) {
-      startDanmaku(fortune, fortune.rank === "極大吉" ? 1600 : fortune.rank === "超大吉" ? 1200 : 900);
+      startDanmaku(fortune, fortune.rank === "極大吉" ? 1600 : fortune.rank === "超大吉" || fortune.rank === "大凶" ? 1200 : 900);
+      if (fortune.rank === "大凶") danmakuMode = "secret";
       if (fortune.rank === "極大吉") danmakuPeak = false;
-      later(clearDanmaku, fortune.rank === "極大吉" ? 4200 : 3400);
+      later(clearDanmaku, fortune.rank === "極大吉" ? 4200 : fortune.rank === "大凶" ? 3600 : 3400);
     }
   }
 
@@ -898,6 +948,30 @@
       return;
     }
 
+    if (fortune.theme === "secret") {
+      document.body.classList.add("is-reveal", "reveal-secret", "is-gloom", "is-dim");
+      revealEl.hidden = false;
+      drawHint.textContent = "……なんだか、さえない気配";
+      later(function () {
+        revealBanner.textContent = "大凶…";
+        document.body.classList.add("is-banner");
+      }, 280);
+      later(function () {
+        document.body.classList.remove("is-gloom", "is-banner");
+        document.body.classList.add("is-crack", "is-burst", "is-secret-flip", "is-shock");
+        revealBanner.textContent = "";
+        drawHint.textContent = "ひびの向こうから、白い光が";
+        startParticles("secret");
+        danmakuMode = "secret";
+      }, 1200);
+      later(function () {
+        revealBanner.textContent = "SECRET";
+        document.body.classList.add("is-banner");
+      }, 1750);
+      later(finishReveal, 3100);
+      return;
+    }
+
     if (fortune.theme === "purple") {
       document.body.classList.add("reveal-purple");
       drawHint.textContent = "ねこがおみくじをふっています…";
@@ -942,11 +1016,12 @@
       })
       .join("\n");
     var specialLine = fortune.special ? "\n" + fortune.special.title : "";
+    if (fortune.rank === "大凶") specialLine = "\nSECRET シークレットレア" + specialLine;
     return (
       "ねこみくじ " +
       fortune.dateLabel +
       "\n結果は「" +
-      fortune.rank +
+      rankLabel(fortune) +
       "」\n今日引いてくれたのは" +
       fortune.cat.name +
       specialLine +
@@ -1027,7 +1102,12 @@
     return (
       cats.length > 0 &&
       cats.every(function (cat) {
-        return catPoses(cat).length > 0 && specialEntry(cat, "超大吉") && specialEntry(cat, "極大吉");
+        return (
+          catPoses(cat).length > 0 &&
+          specialEntry(cat, "超大吉") &&
+          specialEntry(cat, "極大吉") &&
+          specialEntry(cat, "大凶")
+        );
       })
     );
   }

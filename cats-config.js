@@ -7,8 +7,8 @@
   おみくじを引くたびに、この中から1枚が選ばれます。
   ホームの一覧には、配列の先頭の絵を出します。
 
-  special は、超大吉と極大吉のときの特別な絵とタイトルです。
-  超大吉では chodaikichi、極大吉では gokudaikichi を出します。
+  special は、超大吉・極大吉・大凶のときの特別な絵とタイトルです。
+  超大吉では chodaikichi、極大吉では gokudaikichi、大凶では daikyo を出します。
 
   6匹とも、ポーズ違いの絵が3枚ずつ入っています。
   例:
@@ -42,6 +42,10 @@ window.NEKO_CATS = [
       gokudaikichi: {
         src: "special/jiru-gokudaikichi.webp",
         title: "ジルざレインボースネーク"
+      },
+      daikyo: {
+        src: "special/jiru-daikyo.webp",
+        title: "ジルバニアファミリー"
       }
     },
     note: "グレーがかったキジトラの子猫"
@@ -62,6 +66,10 @@ window.NEKO_CATS = [
       gokudaikichi: {
         src: "special/silva-gokudaikichi.webp",
         title: "大聖天使シルバレインボー"
+      },
+      daikyo: {
+        src: "special/silva-daikyo.webp",
+        title: "無限シルバドラモン"
       }
     },
     note: "胸に銀色の毛並みがあるグレーの猫"
@@ -82,6 +90,10 @@ window.NEKO_CATS = [
       gokudaikichi: {
         src: "special/hachi-gokudaikichi.webp",
         title: "虹をお散歩ハチ"
+      },
+      daikyo: {
+        src: "special/hachi-daikyo.webp",
+        title: "忠猫ハチ公"
       }
     },
     note: "白い鼻づらのハチワレ"
@@ -102,6 +114,10 @@ window.NEKO_CATS = [
       gokudaikichi: {
         src: "special/mash-gokudaikichi.webp",
         title: "マッシュザレインボー仮面"
+      },
+      daikyo: {
+        src: "special/mash-daikyo.webp",
+        title: "ジュエルマッシュルーム"
       }
     },
     note: "がっしりした、オッドアイの白い猫"
@@ -122,6 +138,10 @@ window.NEKO_CATS = [
       gokudaikichi: {
         src: "special/chiffon-gokudaikichi.webp",
         title: "シフォンラブリーレインボーユニコーン"
+      },
+      daikyo: {
+        src: "special/chiffon-daikyo.webp",
+        title: "シフォンケーキ（イチゴ）"
       }
     },
     note: "琥珀色の目の白い猫"
@@ -142,6 +162,10 @@ window.NEKO_CATS = [
       gokudaikichi: {
         src: "special/niji-gokudaikichi.webp",
         title: "ニジ・虹・レインボーゴロニャンver."
+      },
+      daikyo: {
+        src: "special/niji-daikyo.webp",
+        title: "ブリキコタツみかんニジ"
       }
     },
     note: "灰色の模様とオッドアイの白い子猫"

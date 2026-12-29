@@ -20,12 +20,13 @@ GitHub Pages では `/neko-mikuji-/` の下で動きます。画像、CSS、Java
 
 ## 名前の変え方
 
-猫の名前は `cats-config.js` の `name` だけ書き換えれば変わります。絵は `poses` の配列です。引くたびに、その中から1枚が選ばれます。ホームの一覧には先頭の絵を出します。超大吉と極大吉のときは、`special` の絵とタイトルを出します。
+猫の名前は `cats-config.js` の `name` だけ書き換えれば変わります。絵は `poses` の配列です。引くたびに、その中から1枚が選ばれます。ホームの一覧には先頭の絵を出します。超大吉、極大吉、大凶のときは、`special` の絵とタイトルを出します。大凶はシークレットレアです。
 
 確認用のURL（画面には出しません）:
 
 - `?rank=極大吉&cat=niji`
 - `?rank=超大吉&cat=chiffon`
+- `?rank=大凶&cat=jiru`
 
 `cat` は `niji`、`chiffon`、`mashu`、`mash`、`kijitora`、`jiru`、`kuro`、`silva`、`hachiware`、`hachi`、または猫の名前です。`rank` は 極大吉、超大吉、大吉、中吉、吉、小吉、凶、大凶 です。
 
