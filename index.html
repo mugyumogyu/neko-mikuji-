@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#7a1212" />
+    <meta name="description" content="ジル、シルバ、ハチ、マッシュ、シフォン、ニジが今日のおみくじを引く、ログイン不要のねこみくじ。" />
+    <meta property="og:title" content="ねこみくじ" />
+    <meta property="og:description" content="ジル、シルバ、ハチ、マッシュ、シフォン、ニジが今日のおみくじを引く、ログイン不要のねこみくじ。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://mugyumogyu.github.io/neko-mikuji-/" />
+    <meta property="og:image" content="https://mugyumogyu.github.io/neko-mikuji-/og.jpg" />
+    <meta property="og:image:alt" content="絵馬の看板の下で寄り添うジル、シルバ、ハチ" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ねこみくじ" />
+    <meta name="twitter:description" content="ジル、シルバ、ハチ、マッシュ、シフォン、ニジが今日のおみくじを引く、ログイン不要のねこみくじ。" />
+    <meta name="twitter:image" content="https://mugyumogyu.github.io/neko-mikuji-/og.jpg" />
+    <link rel="canonical" href="https://mugyumogyu.github.io/neko-mikuji-/" />
+    <title>ねこみくじ</title>
+    <script>
+      (function () {
+        var path = location.pathname;
+        if (path.slice(-1) !== "/" && path.slice(-5) !== ".html") {
+          location.replace(path + "/" + location.search + location.hash);
+        }
+      })();
+    </script>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="sky" aria-hidden="true"></div>
+    <div class="pattern" aria-hidden="true"></div>
+
+    <main class="stage">
+      <header class="masthead">
+        <p class="eyebrow">むぎゅもぎゅのねこたちより</p>
+        <h1>ねこみくじ</h1>
+        <p class="lead" id="lead">六匹のねこが、今日のおみくじを引くよ</p>
+      </header>
+
+      <figure class="hero">
+        <picture>
+          <source srcset="hero.webp" type="image/webp" />
+          <img src="hero.png" width="1080" height="864" alt="絵馬の看板の下で寄り添うジル、シルバ、ハチ" />
+        </picture>
+      </figure>
+
+      <section class="shrine" id="draw-panel" aria-labelledby="draw-title">
+        <div class="kitten-row" id="kitten-row"></div>
+
+        <div class="box-wrap">
+          <div class="omikuji-box" id="omikuji-box" aria-hidden="true">
+            <span class="box-ear left"></span>
+            <span class="box-ear right"></span>
+            <div class="box-lid"></div>
+            <div class="box-body">
+              <span class="box-face">
+                <span class="box-eye"></span>
+                <span class="box-eye"></span>
+              </span>
+              <span class="box-label">御神籤</span>
+              <span class="box-hole"></span>
+            </div>
+            <div class="box-stick" id="box-stick"></div>
+          </div>
+
+          <div class="paw-cat" aria-hidden="true">
+            <svg viewBox="0 0 120 110">
+              <ellipse cx="60" cy="78" rx="34" ry="24" fill="#2b2b2b"/>
+              <path d="M32 52 L24 22 L50 44 Z" fill="#2b2b2b"/>
+              <path d="M88 52 L96 22 L70 44 Z" fill="#2b2b2b"/>
+              <path d="M34 48 L30 30 L46 44 Z" fill="#f3b0b0"/>
+              <path d="M86 48 L90 30 L74 44 Z" fill="#f3b0b0"/>
+              <circle cx="60" cy="50" r="26" fill="#3a3a3a"/>
+              <ellipse cx="60" cy="58" rx="12" ry="9" fill="#fff8ee"/>
+              <circle cx="50" cy="48" r="3.2" fill="#f3dd9a"/>
+              <circle cx="70" cy="48" r="3.2" fill="#f3dd9a"/>
+              <path d="M60 54 l-4 4 h8 z" fill="#e7a0a0"/>
+              <g class="paw-arm">
+                <ellipse cx="92" cy="70" rx="10" ry="8" fill="#3a3a3a"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <h2 id="draw-title" class="sr-only">おみくじを引く</h2>
+        <p class="hint" id="draw-hint">今日の運勢を引いてみましょう</p>
+        <button type="button" class="draw-btn" id="draw-btn">おみくじを引く</button>
+        <p class="note">ただのお楽しみ。ログイン不要です。</p>
+        <p class="load-error" id="load-error" hidden>おみくじの準備ができませんでした。ページを再読み込みしてください。</p>
+      </section>
+
+      <section class="result" id="result-panel" hidden aria-live="polite" aria-atomic="true">
+        <div class="result-stage" id="result-stage">
+          <div class="card-rays" id="card-rays" aria-hidden="true"></div>
+          <canvas class="card-canvas" id="card-canvas" aria-hidden="true"></canvas>
+          <div class="slip-tilt" id="slip-tilt">
+            <article class="slip" id="slip" data-theme="green">
+              <div class="slip-shine" aria-hidden="true"></div>
+              <div class="slip-sparkles" aria-hidden="true"></div>
+              <div class="slip-foil" aria-hidden="true"></div>
+              <header class="slip-top">
+                <p class="slip-logo">
+                  <svg class="slip-logo-mark" viewBox="0 0 32 32" aria-hidden="true">
+                    <ellipse cx="16" cy="20" rx="7.2" ry="6.2" fill="currentColor"/>
+                    <circle cx="8.2" cy="12.2" r="3.1" fill="currentColor"/>
+                    <circle cx="16" cy="8.4" r="3.1" fill="currentColor"/>
+                    <circle cx="23.8" cy="12.2" r="3.1" fill="currentColor"/>
+                  </svg>
+                  ねこみくじ
+                </p>
+                <time class="slip-date" id="result-date"></time>
+              </header>
+              <div class="giver" id="giver-row">
+                <span class="giver-art">
+                  <img class="giver-photo" id="result-photo" alt="" width="72" height="72" />
+                </span>
+                <p class="giver-text">
+                  <span>今日引いてくれたのは</span>
+                  <strong id="result-name"></strong>
+                </p>
+              </div>
+              <figure class="special-art" id="special-art" hidden>
+                <div class="special-frame">
+                  <img class="special-photo" id="special-photo" alt="" width="800" height="800" />
+                  <span class="special-foil" aria-hidden="true"></span>
+                  <span class="special-glints" aria-hidden="true"></span>
+                </div>
+                <figcaption class="special-title"><span id="special-title"></span></figcaption>
+                <p class="special-giver">今日引いてくれたのは <strong id="special-name"></strong></p>
+              </figure>
+              <p class="slip-rank" id="result-rank">吉</p>
+              <p class="slip-theme" id="result-theme"></p>
+              <p class="slip-verse" id="result-verse"></p>
+              <dl class="slip-lines" id="result-lines"></dl>
+              <div class="lucky">
+                <p><span>ラッキーカラー</span><strong id="result-color"></strong></p>
+                <p><span>ラッキーアイテム</span><strong id="result-item"></strong></p>
+              </div>
+              <p class="slip-hash">#ねこみくじ</p>
+            </article>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <p class="share-status" id="share-status" role="status"></p>
+          <div class="action-row">
+            <button type="button" class="draw-btn" id="again-btn">もう一度引く</button>
+            <button type="button" class="share-btn" id="share-btn">シェア</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="danmaku" id="danmaku" aria-hidden="true"></div>
+
+    <div class="reveal" id="reveal" hidden>
+      <div class="reveal-dim" aria-hidden="true"></div>
+      <div class="reveal-rays" aria-hidden="true"></div>
+      <div class="reveal-flash" aria-hidden="true"></div>
+      <div class="reveal-shock" aria-hidden="true"></div>
+      <canvas class="reveal-canvas" id="reveal-canvas" aria-hidden="true"></canvas>
+      <p class="reveal-banner" id="reveal-banner" aria-hidden="true"></p>
+      <p class="reveal-skip">タップでスキップ</p>
+    </div>
+
+    <noscript>
+      <p class="noscript">このおみくじは、JavaScriptをオンにすると引けます。</p>
+    </noscript>
+
+    <script src="cats-config.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
