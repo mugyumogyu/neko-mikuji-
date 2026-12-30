@@ -1443,6 +1443,12 @@
     var month = String(now.getMonth() + 1).padStart(2, "0");
     var day = String(now.getDate()).padStart(2, "0");
     var special = specialEntry(cat, rank.name, debug.variant);
+    var variant = 0;
+    if (special) {
+      specialVariants(cat, rank.name).forEach(function (entry, index) {
+        if (entry.src === special.src) variant = index + 1;
+      });
+    }
 
     return {
       rank: rank.name,
@@ -1452,6 +1458,7 @@
       cat: cat,
       pose: pickPose(cat),
       special: special,
+      variant: variant,
       lines: lines,
       color: pickFresh(fortunes.colors, recent.colors, 6),
       item: pickFresh(fortunes.items, recent.items, 8),
@@ -1897,6 +1904,9 @@
     }
     againBtn.focus({ preventScroll: true });
     window.scrollTo(0, 0);
+    if (window.NekoZukan && typeof window.NekoZukan.record === "function") {
+      window.NekoZukan.record(fortune);
+    }
   }
 
   function showDraw() {
@@ -2738,5 +2748,15 @@
     });
   }
   window.addEventListener("deviceorientation", onOrient);
+  window.NekoMikuji = {
+    unlockAudio: unlockAudio,
+    playFanfare: function (kind) {
+      unlockAudio();
+      playFanfare(kind || "gold");
+    },
+    celebrateComments: function () {
+      startDanmaku({ rank: "極大吉", cat: { name: "ねこ", id: "" } }, 2400, "result");
+    }
+  };
   start();
 })();

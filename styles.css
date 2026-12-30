@@ -2820,3 +2820,232 @@ body.is-clunk .stage {
     animation: none;
   }
 }
+
+.zukan-open {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 10px;
+  border: 1.5px solid rgba(243, 221, 154, 0.8);
+  border-radius: 999px;
+  background: rgba(40, 8, 8, 0.45);
+  color: #fff8ee;
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.zukan {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(20, 4, 4, 0.72);
+  overflow: auto;
+  padding: calc(12px + var(--safe-top)) 12px calc(72px + var(--safe-bottom));
+}
+
+body.is-zukan .sound-toggle {
+  top: auto;
+  bottom: calc(12px + var(--safe-bottom));
+}
+
+.zukan-sheet {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 14px 12px 18px;
+  border-radius: 20px;
+  background: #fff8ee;
+  color: #2a1810;
+}
+
+.zukan-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-right: 56px;
+}
+
+.zukan-head h2,
+.zukan-cat h3,
+.zukan-transfer h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.zukan-close,
+.zukan-detail-back {
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 12px;
+  background: #5c0d0d;
+  color: #fff8ee;
+  font: inherit;
+  cursor: pointer;
+}
+
+.zukan-stats,
+.zukan-note,
+.zukan-status,
+.zukan-detail-meta {
+  margin: 8px 0;
+  font-size: 0.86rem;
+  color: #5c4336;
+}
+
+.zukan-cat {
+  margin-top: 14px;
+}
+
+.zukan-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.zukan-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 4px 8px;
+  border: 3px solid #cbb48a;
+  border-radius: 14px;
+  background: #f7ead0;
+  color: inherit;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.zukan-card img {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #2a1810;
+}
+
+.zukan-card.is-locked img {
+  filter: brightness(0);
+  opacity: 0.72;
+}
+
+.zukan-card[data-theme="purple"] { border-color: #8b5cf6; }
+.zukan-card[data-theme="red"] { border-color: #dc3b3b; }
+.zukan-card[data-theme="green"] { border-color: #2f9e57; }
+.zukan-card[data-theme="yellow"] { border-color: #d4a017; }
+.zukan-card[data-theme="blue"] { border-color: #3b82c4; }
+.zukan-card[data-theme="gold"] { border-color: #d4af37; }
+.zukan-card[data-theme="rainbow"] {
+  border-color: transparent;
+  background:
+    linear-gradient(#f7ead0, #f7ead0) padding-box,
+    linear-gradient(135deg, #ff5d8f, #ffd15a, #5dffb0, #5ab0ff, #c07dff) border-box;
+}
+.zukan-card[data-theme="secret"] { border-color: #d7deea; background: #1b1f27; color: #f4f7fb; }
+
+.zukan-card.is-holo {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5), 0 0 12px rgba(255, 210, 90, 0.45);
+}
+
+.zukan-transfer {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(90, 50, 30, 0.15);
+}
+
+.zukan-export {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: 999px;
+  background: #5c0d0d;
+  color: #fff8ee;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.zukan-import-label {
+  display: block;
+  margin: 10px 0 6px;
+  font-size: 0.86rem;
+}
+
+.zukan-transfer textarea,
+.zukan-code {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #cbb48a;
+  border-radius: 12px;
+  padding: 8px;
+  font: inherit;
+  font-size: 0.78rem;
+  word-break: break-all;
+}
+
+.zukan-detail {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px;
+  background: #140404;
+  color: #fff8ee;
+  text-align: center;
+}
+
+.zukan-detail .zukan-detail-meta {
+  color: #f7ead0;
+}
+
+.zukan-detail[hidden] {
+  display: none;
+}
+
+.zukan-detail img {
+  width: min(78vw, 320px);
+  height: min(78vw, 320px);
+  object-fit: cover;
+  border-radius: 18px;
+  border: 4px solid #f3dd9a;
+}
+
+.zukan-detail.is-holo img {
+  box-shadow: 0 0 24px rgba(255, 220, 120, 0.55);
+}
+
+.zukan-detail-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.zukan-confetti {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+.zukan-confetti span {
+  position: absolute;
+  top: -12px;
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  animation: zukan-fall 1.5s linear both;
+}
+
+@keyframes zukan-fall {
+  to { transform: translateY(110vh) rotate(220deg); }
+}

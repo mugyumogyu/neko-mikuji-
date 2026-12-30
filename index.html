@@ -76,6 +76,7 @@
         <h2 id="draw-title" class="sr-only">おみくじを引く</h2>
         <p class="hint" id="draw-hint">手を下ろしてね！</p>
         <button type="button" class="draw-btn" id="draw-btn">おみくじを引く</button>
+        <button type="button" class="zukan-open" id="zukan-open-home">📖 にゃん図鑑</button>
         <p class="note">ただのお楽しみ。ログイン不要です。</p>
         <p class="load-error" id="load-error" hidden>おみくじの準備ができませんでした。ページを再読み込みしてください。</p>
       </section>
@@ -142,6 +143,7 @@
             <button type="button" class="draw-btn" id="again-btn">もう一度引く</button>
             <button type="button" class="share-btn" id="share-btn">シェア</button>
           </div>
+          <button type="button" class="zukan-open" id="zukan-open-result">📖 にゃん図鑑</button>
         </div>
       </section>
     </main>
@@ -167,7 +169,36 @@
       <p class="noscript">このおみくじは、JavaScriptをオンにすると引けます。</p>
     </noscript>
 
+    <div class="zukan" id="zukan" hidden>
+      <div class="zukan-sheet" role="dialog" aria-modal="true" aria-labelledby="zukan-title">
+        <header class="zukan-head">
+          <h2 id="zukan-title">📖 にゃん図鑑</h2>
+          <button type="button" class="zukan-close" id="zukan-close" aria-label="図鑑を閉じる">閉じる</button>
+        </header>
+        <p class="zukan-stats" id="zukan-stats"></p>
+        <div class="zukan-body" id="zukan-body"></div>
+        <section class="zukan-transfer">
+          <h3>引き継ぎコード</h3>
+          <p class="zukan-note">図鑑はこのブラウザに保存されます。本家と控えのサイトでは別々に残りますが、このコードはどちらでも使えます。</p>
+          <button type="button" class="zukan-export" id="zukan-export">コードをコピー</button>
+          <p class="zukan-code" id="zukan-code" hidden></p>
+          <label class="zukan-import-label" for="zukan-import">コードを貼り付けて読み込む</label>
+          <textarea id="zukan-import" rows="3" spellcheck="false"></textarea>
+          <button type="button" class="draw-btn" id="zukan-import-btn">読み込んで合体</button>
+          <p class="zukan-status" id="zukan-status" role="status"></p>
+        </section>
+      </div>
+      <div class="zukan-detail" id="zukan-detail" hidden>
+        <button type="button" class="zukan-detail-back" id="zukan-detail-close">もどる</button>
+        <img id="zukan-detail-photo" alt="" width="320" height="320" />
+        <p class="zukan-detail-title" id="zukan-detail-title"></p>
+        <p class="zukan-detail-meta" id="zukan-detail-meta"></p>
+      </div>
+      <div class="zukan-confetti" id="zukan-confetti" aria-hidden="true"></div>
+    </div>
+
     <script src="cats-config.js"></script>
     <script src="app.js"></script>
+    <script src="zukan.js"></script>
   </body>
 </html>
