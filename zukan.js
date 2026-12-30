@@ -12,7 +12,8 @@
     { rank: "超大吉", kind: "special", theme: "gold" },
     { rank: "極大吉", kind: "special", theme: "rainbow" },
     { rank: "大凶", kind: "secret", theme: "secret", variant: 1 },
-    { rank: "大凶", kind: "secret", theme: "secret", variant: 2 }
+    { rank: "大凶", kind: "secret", theme: "secret", variant: 2 },
+    { rank: "大凶", kind: "secret", theme: "secret", variant: 3 }
   ];
 
   var panel = document.getElementById("zukan");
@@ -149,7 +150,7 @@
         var item = state.items[key];
         var btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "zukan-card" + (item ? " is-got" : " is-locked") + (item && slot.kind !== "normal" ? " is-holo" : "");
+        btn.className = "zukan-card" + (item ? " is-got" : " is-locked") + (item && slot.kind !== "normal" ? " is-holo" : "") + (item && slot.variant === 3 ? " is-ghost" : "");
         btn.setAttribute("data-theme", slot.theme);
         var img = document.createElement("img");
         img.alt = "";

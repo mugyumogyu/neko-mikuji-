@@ -3320,3 +3320,52 @@ body.is-meteor-shake .stage {
 @keyframes zukan-fall {
   to { transform: translateY(110vh) rotate(220deg); }
 }
+
+.slip.is-ghost-secret .slip-holo,
+.slip.is-ghost-secret .special-foil {
+  background: linear-gradient(135deg, rgba(232, 236, 255, 0.15), rgba(120, 150, 255, 0.45), rgba(168, 120, 255, 0.4), rgba(232, 236, 255, 0.2));
+  mix-blend-mode: screen;
+}
+
+body.is-ghost-secret .result-stage,
+body.reveal-ghost .reveal {
+  position: relative;
+}
+
+body.is-ghost-secret .result-stage::before,
+body.is-ghost-secret .result-stage::after,
+body.reveal-ghost .reveal::before,
+body.reveal-ghost .reveal::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 28px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: radial-gradient(circle at 50% 70%, #f4f7ff, #8eb6ff 42%, #7a5cff 70%, transparent 74%);
+  box-shadow: 0 0 16px rgba(130, 160, 255, 0.85);
+  pointer-events: none;
+  animation: ghost-flame 2.4s ease-in-out infinite;
+  z-index: 3;
+}
+
+body.is-ghost-secret .result-stage::before,
+body.reveal-ghost .reveal::before {
+  left: 8%;
+  top: 18%;
+}
+
+body.is-ghost-secret .result-stage::after,
+body.reveal-ghost .reveal::after {
+  right: 10%;
+  top: 28%;
+  animation-delay: 0.7s;
+}
+
+@keyframes ghost-flame {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.75; }
+  50% { transform: translate3d(8px, -16px, 0) scale(1.15); opacity: 1; }
+}
+
+.zukan-card.is-ghost {
+  box-shadow: 0 0 0 1px rgba(170, 190, 255, 0.7), 0 0 12px rgba(120, 140, 255, 0.45);
+}

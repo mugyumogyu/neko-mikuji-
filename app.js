@@ -62,6 +62,7 @@
   var danmakuName = "";
   var danmakuPeak = false;
   var danmakuMode = "";
+  var danmakuVariant = 0;
   var danmakuScene = "";
   var danmakuCatId = "";
   var danmakuLiveTexts = {};
@@ -947,6 +948,21 @@
     ]
   };
 
+  var DANMAKU_GHOST = [
+    "おばけきたぁぁ",
+    "うらめしや〜",
+    "化け猫だ…",
+    "ひゅーどろどろ",
+    "夕方に観るやつ",
+    "大凶が一番当たり",
+    "ひとだま飛んでる",
+    "夜の神社みたい",
+    "背筋がゾクッ",
+    "おばけかわいい",
+    "提灯ゆれてる",
+    "幽霊なのに尊い"
+  ];
+
   var DANMAKU_MOCHA_SECRET = [
     "ゲーミング光りすぎ",
     "RGBモカ",
@@ -1436,7 +1452,7 @@
 
   function renderFortune(fortune) {
     slip.setAttribute("data-theme", fortune.theme);
-    slip.classList.remove("is-gacha-gold", "is-gacha-rainbow", "is-gacha-purple", "is-gacha-secret", "is-special", "is-holo");
+    slip.classList.remove("is-gacha-gold", "is-gacha-rainbow", "is-gacha-purple", "is-gacha-secret", "is-special", "is-holo", "is-ghost-secret");
     if (fortune.theme === "gold" || fortune.theme === "rainbow" || fortune.theme === "purple" || fortune.theme === "secret") {
       slip.classList.add("is-holo");
     }
@@ -1464,6 +1480,7 @@
       specialTitle.textContent = fortune.special.title;
       specialName.textContent = fortune.cat.name;
       if (secretBadge) secretBadge.hidden = fortune.rank !== "大凶";
+      slip.classList.toggle("is-ghost-secret", fortune.rank === "大凶" && fortune.variant === 3);
     } else {
       giverRow.hidden = false;
       specialArt.hidden = true;
@@ -1723,6 +1740,9 @@
     if (danmakuCatId === "mocha" && danmakuRank === "大凶" && danmakuMode === "secret") {
       catPool = catPool.concat(DANMAKU_MOCHA_SECRET);
     }
+    if (danmakuRank === "大凶" && danmakuMode === "secret" && danmakuVariant === 3) {
+      pool = pool.concat(DANMAKU_GHOST);
+    }
     return catPool.length ? pool.concat(catPool) : pool;
   }
 
@@ -1844,6 +1864,7 @@
     danmakuRank = fortune.rank;
     danmakuName = fortune.cat.name;
     danmakuCatId = fortune.cat.id;
+    danmakuVariant = fortune.variant || 0;
     danmakuScene = scene || "result";
     danmakuPeak = fortune.rank !== "極大吉";
     danmakuMode = mode || (fortune.rank === "大凶" && danmakuScene === "result" ? "gloom" : "");
@@ -1940,6 +1961,7 @@
       "is-hard-shake",
       "is-shock",
       "reveal-secret",
+      "reveal-ghost",
       "is-gloom",
       "is-crack",
       "is-secret-flip"
@@ -1962,6 +1984,7 @@
     resultPanel.classList.add("is-revealing");
     document.body.classList.add("is-result");
     document.body.classList.toggle("is-special-result", Boolean(fortune.special));
+    document.body.classList.toggle("is-ghost-secret", fortune.rank === "大凶" && fortune.variant === 3);
     document.body.setAttribute("data-theme", fortune.theme);
     shareStatus.textContent = "";
     if (slip.classList.contains("is-holo")) startTilt();
@@ -1984,7 +2007,7 @@
   function showDraw() {
     resultPanel.hidden = true;
     resultPanel.classList.remove("is-revealing");
-    document.body.classList.remove("is-result", "is-special-result");
+    document.body.classList.remove("is-result", "is-special-result", "is-ghost-secret");
     document.body.removeAttribute("data-theme");
     drawPanel.hidden = false;
     shareStatus.textContent = "";
@@ -2077,8 +2100,9 @@
 
     if (fortune.theme === "secret") {
       document.body.classList.add("is-reveal", "reveal-secret", "is-gloom", "is-dim");
+      if (fortune.variant === 3) document.body.classList.add("reveal-ghost");
       revealEl.hidden = false;
-      drawHint.textContent = "……なんだか、さえない気配";
+      drawHint.textContent = fortune.variant === 3 ? "……夜風が、ひやりとする" : "……なんだか、さえない気配";
       playFanfare("gloom");
       later(function () {
         revealBanner.textContent = "大凶…";
@@ -2088,10 +2112,11 @@
         document.body.classList.remove("is-gloom", "is-banner");
         document.body.classList.add("is-crack", "is-burst", "is-secret-flip", "is-shock");
         revealBanner.textContent = "";
-        drawHint.textContent = "ひびの向こうから、白い光が";
+        drawHint.textContent = fortune.variant === 3 ? "青い火が、ふわりと浮かんだ" : "ひびの向こうから、白い光が";
         startParticles("secret");
         danmakuMode = "secret";
         playSakibare("secret");
+        if (fortune.variant === 3) playGhostFlip();
       }, 1200);
       later(function () {
         revealBanner.textContent = "SECRET";
@@ -2724,6 +2749,14 @@
     trackNode(saw);
     trackNode(bell);
     trackNode(shimmer);
+  }
+
+  function playGhostFlip() {
+    if (!canSound()) return;
+    var now = audioCtx.currentTime;
+    tone("sine", 740, now, 0.22, 0.1, 980);
+    tone("triangle", 180, now + 0.04, 0.55, 0.08, 90);
+    tone("sine", 420, now + 0.12, 0.4, 0.06, 210);
   }
 
   function playSakibare(kind) {

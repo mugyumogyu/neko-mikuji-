@@ -53,6 +53,10 @@ window.NEKO_CATS = [
         {
           src: "special/jiru-daikyo2.webp",
           title: "カミナリに撃たれて覚醒バチバチひつじる"
+        },
+        {
+          src: "special/jiru-daikyo3.webp",
+          title: "行灯なめジル"
         }
       ]
     },
@@ -83,6 +87,10 @@ window.NEKO_CATS = [
         {
           src: "special/silva-daikyo2.webp",
           title: "覚醒羊シルバ忍者分身"
+        },
+        {
+          src: "special/silva-daikyo3.webp",
+          title: "二又の化け猫シルバ"
         }
       ]
     },
@@ -113,6 +121,10 @@ window.NEKO_CATS = [
         {
           src: "special/hachi-daikyo2.webp",
           title: "覚醒羊ハチ雪の女王"
+        },
+        {
+          src: "special/hachi-daikyo3.webp",
+          title: "からかさおばけハチ"
         }
       ]
     },
@@ -143,6 +155,10 @@ window.NEKO_CATS = [
         {
           src: "special/mash-daikyo2.webp",
           title: "目からビーム覚醒羊マッシュ"
+        },
+        {
+          src: "special/mash-daikyo3.webp",
+          title: "百鬼夜行マッシュ大将"
         }
       ]
     },
@@ -173,6 +189,10 @@ window.NEKO_CATS = [
         {
           src: "special/chiffon-daikyo2.webp",
           title: "エンドレスラブリー覚醒羊シフォン"
+        },
+        {
+          src: "special/chiffon-daikyo3.webp",
+          title: "ふわふわ幽霊シフォン"
         }
       ]
     },
@@ -203,6 +223,10 @@ window.NEKO_CATS = [
         {
           src: "special/niji-daikyo2.webp",
           title: "覚醒羊ニジ・口から波動砲ver."
+        },
+        {
+          src: "special/niji-daikyo3.webp",
+          title: "おばけ提灯ニジ"
         }
       ]
     },
@@ -233,6 +257,10 @@ window.NEKO_CATS = [
         {
           src: "special/mocha-daikyo2.webp",
           title: "覚醒羊モカカプチーノフラッシュ"
+        },
+        {
+          src: "special/mocha-daikyo3.webp",
+          title: "ひとだまモカ"
         }
       ]
     },
