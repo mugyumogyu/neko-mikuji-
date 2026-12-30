@@ -514,7 +514,10 @@ body.is-result[data-theme="yellow"] .pattern {
 }
 
 .giver[hidden],
-.special-art[hidden] {
+.special-art[hidden],
+body.is-result .giver[hidden],
+body.is-result .special-art[hidden],
+body.is-result .slip.is-fullart .giver {
   display: none;
 }
 
@@ -4358,6 +4361,13 @@ body.is-result .slip-verse {
 
 body.is-result .slip-verse {
   font-size: clamp(0.62rem, 1.5dvh, 0.8rem);
+  white-space: normal;
+  overflow: hidden;
+  text-overflow: clip;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 1.25;
 }
 
 body.is-result .secret-badge {
@@ -4390,7 +4400,7 @@ body.is-result .slip.is-fullart .special-photo {
   max-width: none;
   max-height: none;
   object-fit: cover;
-  object-position: center 38%;
+  object-position: center 18%;
   border-radius: 0;
   filter: none;
 }
@@ -4422,7 +4432,7 @@ body.is-result .slip.is-fullart .special-title {
 }
 
 body.is-result .slip.is-fullart .special-photo {
-  transform: translate3d(calc((var(--shine-x, 50%) - 50%) * -0.16), calc((var(--shine-y, 40%) - 40%) * -0.16), 12px) scale(1.08);
+  transform: translate3d(calc((var(--shine-x, 50%) - 50%) * -0.08), calc((var(--shine-y, 40%) - 40%) * -0.08), 12px);
 }
 
 body.is-result .slip.is-fullart .slip-top,
@@ -4434,6 +4444,31 @@ body.is-result .slip.is-fullart .slip-theme,
 body.is-result .slip.is-fullart .slip-verse {
   position: relative;
   z-index: 8;
+}
+
+body.is-result .slip.is-fullart .slip-top {
+  width: 100%;
+  padding: 2px 4px 6px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(8, 6, 10, 0.62), rgba(8, 6, 10, 0));
+}
+
+body.is-result .slip.is-fullart .special-art {
+  width: 100%;
+  margin-top: auto;
+  padding: 10px 6px 4px;
+  border-radius: 12px 12px 0 0;
+  background: linear-gradient(180deg, rgba(8, 6, 10, 0) 0%, rgba(8, 6, 10, 0.78) 28%, rgba(8, 6, 10, 0.94) 100%);
+}
+
+body.is-result .slip.is-fullart .slip-rank,
+body.is-result .slip.is-fullart .tcg-stars,
+body.is-result .slip.is-fullart .slip-theme,
+body.is-result .slip.is-fullart .slip-verse {
+  width: 100%;
+  padding-left: 6px;
+  padding-right: 6px;
+  background: rgba(8, 6, 10, 0.94);
 }
 
 body.is-result .slip.is-fullart .special-title,
@@ -4487,10 +4522,10 @@ body.is-result .slip.is-fullart::after {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 52%;
+  height: 46%;
   z-index: 4;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(10, 8, 12, 0) 0%, rgba(10, 8, 12, 0.78) 32%, rgba(10, 8, 12, 0.96) 100%);
+  background: linear-gradient(180deg, rgba(10, 8, 12, 0) 0%, rgba(10, 8, 12, 0.55) 36%, rgba(10, 8, 12, 0.92) 100%);
 }
 
 body.is-result .slip.is-fullart .slip-top,
@@ -5037,7 +5072,21 @@ body.is-result .result-actions .zukan-open {
   height: 100%;
   max-width: none;
   object-fit: cover;
+  object-position: center 18%;
   margin: 0;
+  z-index: 1;
+}
+
+.pack-slip.is-fullart::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 42%;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(10, 8, 12, 0) 0%, rgba(10, 8, 12, 0.72) 38%, rgba(10, 8, 12, 0.94) 100%);
 }
 
 .pack-slip.is-fullart .slip-rank,
@@ -5048,6 +5097,14 @@ body.is-result .result-actions .zukan-open {
   z-index: 6;
   color: #fff8ee;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+
+.pack-slip.is-fullart .slip-rank,
+.pack-slip.is-fullart .tcg-stars,
+.pack-slip.is-fullart .pack-slip-name {
+  width: calc(100% - 8px);
+  padding: 1px 6px;
+  background: rgba(8, 6, 10, 0.55);
 }
 
 .pack-canvas {

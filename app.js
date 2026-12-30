@@ -1704,13 +1704,13 @@
     colorEl.textContent = fortune.color;
     itemEl.textContent = fortune.item;
     nameEl.textContent = fortune.cat.name;
-    photoEl.src = fortune.pose;
-    photoEl.alt = fortune.cat.name;
     photoEl.classList.add("is-illustration");
     dateEl.textContent = fortune.dateLabel;
     dateEl.dateTime = fortune.dateIso;
     if (fortune.special) {
       giverRow.hidden = true;
+      photoEl.removeAttribute("src");
+      photoEl.alt = "";
       specialArt.hidden = false;
       specialPhoto.src = fortune.special.src;
       specialPhoto.alt = fortune.special.title;
@@ -1720,6 +1720,8 @@
       slip.classList.toggle("is-ghost-secret", fortune.rank === "大凶" && fortune.variant === 3);
     } else {
       giverRow.hidden = false;
+      photoEl.src = fortune.pose;
+      photoEl.alt = fortune.cat.name;
       specialArt.hidden = true;
       specialPhoto.removeAttribute("src");
       specialPhoto.alt = "";
@@ -2281,8 +2283,10 @@
   function finishReveal() {
     if (!pendingFortune) return;
     var fortune = pendingFortune;
+    pendingFortune = null;
     var skipped = skippedReveal;
     skippedReveal = false;
+    clearRevealTimers();
     clearDanmaku();
     revealOrPack(fortune, skipped);
   }
@@ -2432,6 +2436,7 @@
     if (event.target && event.target.closest && event.target.closest("a")) return;
     event.preventDefault();
     skippedReveal = true;
+    clearRevealTimers();
     clearDanmaku();
     finishReveal();
   }
