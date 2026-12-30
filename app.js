@@ -77,6 +77,9 @@
   var soundOn = true;
   var audioCtx = null;
   var masterGain = null;
+  var compressor = null;
+  var silentAudio = document.getElementById("ios-silent");
+  var MASTER_LEVEL = 0.65;
   var liveNodes = [];
   var tensionNodes = [];
   var lastPopAt = 0;
@@ -2173,25 +2176,83 @@
       window.localStorage.setItem("neko-mikuji-sound", soundOn ? "on" : "off");
     } catch (err) {}
     if (masterGain && audioCtx) {
-      masterGain.gain.setTargetAtTime(soundOn ? 0.24 : 0, audioCtx.currentTime, 0.02);
+      masterGain.gain.setTargetAtTime(soundOn ? MASTER_LEVEL : 0, audioCtx.currentTime, 0.02);
     }
     if (!soundOn) {
       cutSounds();
       stopTension();
+      pauseSilentAudio();
+    } else {
+      playSilentAudio();
     }
     syncSoundToggle();
   }
 
-  function unlockAudio() {
-    var Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
-    if (!audioCtx) {
-      audioCtx = new Ctx();
-      masterGain = audioCtx.createGain();
-      masterGain.gain.value = soundOn ? 0.24 : 0;
-      masterGain.connect(audioCtx.destination);
+  function setPlaybackSession() {
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = "playback";
+    } catch (err) {}
+  }
+
+  function playSilentBuffer() {
+    if (!audioCtx) return;
+    try {
+      var buffer = audioCtx.createBuffer(1, 1, audioCtx.sampleRate || 22050);
+      var src = audioCtx.createBufferSource();
+      src.buffer = buffer;
+      src.connect(audioCtx.destination);
+      src.start(0);
+    } catch (err) {}
+  }
+
+  function playSilentAudio() {
+    if (!silentAudio || !soundOn) return;
+    try {
+      silentAudio.muted = false;
+      silentAudio.volume = 0.01;
+      var playPromise = silentAudio.play();
+      if (playPromise && playPromise.catch) playPromise.catch(function () {});
+    } catch (err) {}
+  }
+
+  function pauseSilentAudio() {
+    if (!silentAudio) return;
+    try {
+      silentAudio.pause();
+    } catch (err) {}
+  }
+
+  function resumeIfNeeded() {
+    if (!audioCtx) return;
+    if (audioCtx.state !== "running") {
+      try {
+        var resumed = audioCtx.resume();
+        if (resumed && resumed.catch) resumed.catch(function () {});
+      } catch (err) {}
     }
-    if (audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
+  }
+
+  function unlockAudio() {
+    setPlaybackSession();
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) {
+      if (!audioCtx) {
+        audioCtx = new Ctx();
+        compressor = audioCtx.createDynamicsCompressor();
+        compressor.threshold.setValueAtTime(-18, audioCtx.currentTime);
+        compressor.knee.setValueAtTime(12, audioCtx.currentTime);
+        compressor.ratio.setValueAtTime(4, audioCtx.currentTime);
+        compressor.attack.setValueAtTime(0.003, audioCtx.currentTime);
+        compressor.release.setValueAtTime(0.18, audioCtx.currentTime);
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = soundOn ? MASTER_LEVEL : 0;
+        masterGain.connect(compressor);
+        compressor.connect(audioCtx.destination);
+      }
+      playSilentBuffer();
+      resumeIfNeeded();
+    }
+    if (soundOn) playSilentAudio();
   }
 
   function trackNode(node) {
@@ -2213,7 +2274,9 @@
   }
 
   function canSound() {
-    return Boolean(soundOn && audioCtx && masterGain && audioCtx.state === "running");
+    if (!soundOn || !audioCtx || !masterGain) return false;
+    if (audioCtx.state !== "running") resumeIfNeeded();
+    return audioCtx.state === "running" || audioCtx.state === "interrupted" || audioCtx.state === "suspended";
   }
 
   function envGain(peak, attack, hold, release, when) {
@@ -2641,7 +2704,15 @@
   againBtn.addEventListener("click", draw);
   shareBtn.addEventListener("click", share);
   document.addEventListener("pointerup", onSkip);
-  document.addEventListener("pointerdown", unlockAudio, { passive: true });
+  ["touchstart", "pointerdown", "click"].forEach(function (type) {
+    document.addEventListener(type, unlockAudio, { capture: true, passive: true });
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") {
+      resumeIfNeeded();
+      if (soundOn) playSilentAudio();
+    }
+  });
   if (soundToggle) {
     soundToggle.addEventListener("click", function (event) {
       event.stopPropagation();
