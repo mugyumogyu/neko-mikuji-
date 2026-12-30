@@ -16,7 +16,6 @@
   var playing = false;
   var torn = false;
   var dragging = false;
-  var startX = 0;
   var progress = 0;
   var fortuneRef = null;
   var doneFn = null;
@@ -24,6 +23,7 @@
   var bits = [];
   var raf = 0;
   var lastTearSound = 0;
+  var lastX = 0;
 
   function sfx(kind) {
     if (window.NekoMikuji && typeof window.NekoMikuji.playPack === "function") {
@@ -110,18 +110,15 @@
 
   function hideOpenControls() {
     document.body.classList.add("is-pack-tearing");
-    if (hint) hint.style.pointerEvents = "none";
+    if (hint) {
+      hint.hidden = false;
+      hint.style.pointerEvents = "none";
+    }
     if (tapBtn) {
+      tapBtn.hidden = false;
       tapBtn.style.pointerEvents = "none";
       tapBtn.disabled = true;
     }
-    clearHideTimer();
-    hideTimer = window.setTimeout(function () {
-      hideTimer = 0;
-      if (!document.body.classList.contains("is-pack-tearing")) return;
-      if (hint) hint.hidden = true;
-      if (tapBtn) tapBtn.hidden = true;
-    }, reduceMotion ? 0 : 180);
   }
 
   function showOpenControls() {
@@ -129,13 +126,32 @@
     document.body.classList.remove("is-pack-tearing");
     if (hint) {
       hint.hidden = false;
+      hint.style.visibility = "";
       hint.style.pointerEvents = "";
     }
     if (tapBtn) {
       tapBtn.hidden = false;
       tapBtn.disabled = false;
+      tapBtn.style.visibility = "";
       tapBtn.style.pointerEvents = "";
     }
+  }
+
+  function lockPackViewport() {
+    var height = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    document.documentElement.style.setProperty("--pack-lock-height", Math.round(height) + "px");
+  }
+
+  function unlockPackViewport() {
+    document.documentElement.style.removeProperty("--pack-lock-height");
+  }
+
+  function tearAcross(rect, clientX) {
+    return Math.max(progress, (clientX - rect.left) / Math.max(80, rect.width));
+  }
+
+  function reachedFarSide(rect, clientX) {
+    return progress >= 0.96 || clientX >= rect.right - 10;
   }
 
   function finish() {
@@ -144,6 +160,7 @@
     clearHideTimer();
     if (scene) scene.hidden = true;
     document.body.classList.remove("is-pack", "is-pack-open", "is-pack-tearing");
+    unlockPackViewport();
     showOpenControls();
     var cb = doneFn;
     var fortune = fortuneRef;
@@ -176,8 +193,9 @@
 
   function onPointerDown(event) {
     if (!playing || torn) return;
+    if (event.cancelable) event.preventDefault();
     dragging = true;
-    startX = event.clientX;
+    lastX = event.clientX;
     hideOpenControls();
     if (pack && pack.setPointerCapture && event.pointerId != null) {
       try { pack.setPointerCapture(event.pointerId); } catch (err) {}
@@ -186,26 +204,33 @@
 
   function onPointerMove(event) {
     if (!playing || torn || !dragging || !pack) return;
+    if (event.cancelable) event.preventDefault();
     var rect = pack.getBoundingClientRect();
-    var next = Math.max(progress, (event.clientX - startX) / Math.max(80, rect.width * 0.72));
-    setTear(next);
     var now = Date.now();
+    lastX = event.clientX;
+    var next = tearAcross(rect, event.clientX);
+    setTear(next);
     if (now - lastTearSound > 90 && next > 0.04) {
       lastTearSound = now;
       sfx("rip");
     }
     spawn(rect.left + rect.width * next, rect.top + 16, 2);
-    if (next >= 0.78) revealCard();
+    if (reachedFarSide(rect, event.clientX)) revealCard();
   }
 
   function onPointerUp() {
     if (!dragging || torn) return;
     dragging = false;
-    if (progress >= 0.45) revealCard();
-    else {
-      setTear(0);
-      showOpenControls();
-    }
+    var rect = pack ? pack.getBoundingClientRect() : { left: 0, right: 280, width: 280 };
+    if (reachedFarSide(rect, lastX)) revealCard();
+    else if (progress < 0.04) showOpenControls();
+  }
+
+  function blockSceneTouch(event) {
+    if (!playing) return;
+    var target = event.target;
+    if (event.type === "touchstart" && tapBtn && (target === tapBtn || tapBtn.contains(target))) return;
+    if (event.cancelable) event.preventDefault();
   }
 
   function play(fortune, done) {
@@ -226,6 +251,7 @@
     if (inner) inner.classList.remove("is-flipped");
     scene.hidden = false;
     scene.setAttribute("data-theme", fortune.theme || "green");
+    lockPackViewport();
     document.body.classList.add("is-pack");
     document.body.classList.remove("is-pack-open", "is-pack-tearing");
     showOpenControls();
@@ -245,6 +271,10 @@
     pack.addEventListener("pointermove", onPointerMove);
     pack.addEventListener("pointerup", onPointerUp);
     pack.addEventListener("pointercancel", onPointerUp);
+  }
+  if (scene) {
+    scene.addEventListener("touchstart", blockSceneTouch, { passive: false });
+    scene.addEventListener("touchmove", blockSceneTouch, { passive: false });
   }
   if (tapBtn) {
     tapBtn.addEventListener("click", function () {
