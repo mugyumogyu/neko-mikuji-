@@ -20,7 +20,7 @@
   var progress = 0;
   var fortuneRef = null;
   var doneFn = null;
-  var autoTimer = 0;
+  var hideTimer = 0;
   var bits = [];
   var raf = 0;
   var lastTearSound = 0;
@@ -103,13 +103,48 @@
     front.appendChild(name);
   }
 
+  function clearHideTimer() {
+    if (hideTimer) window.clearTimeout(hideTimer);
+    hideTimer = 0;
+  }
+
+  function hideOpenControls() {
+    document.body.classList.add("is-pack-tearing");
+    if (hint) hint.style.pointerEvents = "none";
+    if (tapBtn) {
+      tapBtn.style.pointerEvents = "none";
+      tapBtn.disabled = true;
+    }
+    clearHideTimer();
+    hideTimer = window.setTimeout(function () {
+      hideTimer = 0;
+      if (!document.body.classList.contains("is-pack-tearing")) return;
+      if (hint) hint.hidden = true;
+      if (tapBtn) tapBtn.hidden = true;
+    }, reduceMotion ? 0 : 180);
+  }
+
+  function showOpenControls() {
+    clearHideTimer();
+    document.body.classList.remove("is-pack-tearing");
+    if (hint) {
+      hint.hidden = false;
+      hint.style.pointerEvents = "";
+    }
+    if (tapBtn) {
+      tapBtn.hidden = false;
+      tapBtn.disabled = false;
+      tapBtn.style.pointerEvents = "";
+    }
+  }
+
   function finish() {
     if (!playing) return;
     playing = false;
-    if (autoTimer) window.clearTimeout(autoTimer);
-    autoTimer = 0;
+    clearHideTimer();
     if (scene) scene.hidden = true;
-    document.body.classList.remove("is-pack", "is-pack-open");
+    document.body.classList.remove("is-pack", "is-pack-open", "is-pack-tearing");
+    showOpenControls();
     var cb = doneFn;
     var fortune = fortuneRef;
     doneFn = null;
@@ -121,6 +156,7 @@
     if (torn) return;
     torn = true;
     dragging = false;
+    hideOpenControls();
     setTear(1);
     sfx("tear");
     if (pack) {
@@ -142,6 +178,7 @@
     if (!playing || torn) return;
     dragging = true;
     startX = event.clientX;
+    hideOpenControls();
     if (pack && pack.setPointerCapture && event.pointerId != null) {
       try { pack.setPointerCapture(event.pointerId); } catch (err) {}
     }
@@ -165,7 +202,10 @@
     if (!dragging || torn) return;
     dragging = false;
     if (progress >= 0.45) revealCard();
-    else setTear(0);
+    else {
+      setTear(0);
+      showOpenControls();
+    }
   }
 
   function play(fortune, done) {
@@ -187,12 +227,11 @@
     scene.hidden = false;
     scene.setAttribute("data-theme", fortune.theme || "green");
     document.body.classList.add("is-pack");
-    document.body.classList.remove("is-pack-open");
+    document.body.classList.remove("is-pack-open", "is-pack-tearing");
+    showOpenControls();
     if (hint) hint.textContent = "パックの上を横になぞって破る";
     sizeCanvas();
     sfx("pack");
-    if (autoTimer) window.clearTimeout(autoTimer);
-    autoTimer = window.setTimeout(revealCard, 7000);
   }
 
   function skip() {
