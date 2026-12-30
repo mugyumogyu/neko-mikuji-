@@ -2302,11 +2302,6 @@
     var pity = noteRealDraw();
     setDrawing(true);
     showDraw();
-    var machineRect = gachaEl.getBoundingClientRect();
-    var hintRect = drawHint.getBoundingClientRect();
-    if (machineRect.top < 0 || hintRect.bottom > window.innerHeight) {
-      drawHint.scrollIntoView({ block: "end", inline: "nearest" });
-    }
     var fortune = drawFortune(pity);
     if (pity) showTenjoStamp();
     playGacha(fortune);
@@ -3088,6 +3083,22 @@
         if (gachaLever) gachaLever.disabled = true;
         loadError.hidden = false;
       });
+  }
+
+  var infoSheet = document.getElementById("info-sheet");
+  var infoOpen = document.getElementById("info-open");
+  var infoClose = document.getElementById("info-close");
+  function setInfoOpen(open) {
+    if (!infoSheet) return;
+    infoSheet.hidden = !open;
+    if (infoOpen) infoOpen.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  if (infoOpen) infoOpen.addEventListener("click", function () { setInfoOpen(true); });
+  if (infoClose) infoClose.addEventListener("click", function () { setInfoOpen(false); });
+  if (infoSheet) {
+    infoSheet.addEventListener("click", function (event) {
+      if (event.target === infoSheet) setInfoOpen(false);
+    });
   }
 
   drawBtn.addEventListener("click", draw);

@@ -39,19 +39,10 @@
       <header class="masthead">
         <p class="eyebrow">むぎゅもぎゅのねこたちより</p>
         <h1>ねこみくじ</h1>
-        <p class="lead" id="lead">七匹のねこが、今日のおみくじを引くよ</p>
+        <button type="button" class="info-open" id="info-open" aria-expanded="false" aria-controls="info-sheet">ℹ️ ねこたち</button>
       </header>
 
-      <figure class="hero">
-        <picture>
-          <source srcset="hero.webp" type="image/webp" />
-          <img src="hero.png" width="1080" height="864" alt="絵馬の看板の下で寄り添うジル、シルバ、ハチ" />
-        </picture>
-      </figure>
-
       <section class="shrine" id="draw-panel" aria-labelledby="draw-title">
-        <div class="kitten-row" id="kitten-row"></div>
-
         <div class="box-wrap gacha-wrap">
           <div class="gacha" id="gacha">
             <div class="gacha-machine" id="gacha-machine">
@@ -96,7 +87,6 @@
         <p class="hint" id="draw-hint">手を下ろしてね！</p>
         <button type="button" class="draw-btn" id="draw-btn">おみくじを引く</button>
         <button type="button" class="zukan-open" id="zukan-open-home">📖 にゃん図鑑</button>
-        <p class="note">ただのお楽しみ。ログイン不要です。</p>
         <p class="load-error" id="load-error" hidden>おみくじの準備ができませんでした。ページを再読み込みしてください。</p>
       </section>
 
@@ -193,6 +183,24 @@
       <p class="noscript">このおみくじは、JavaScriptをオンにすると引けます。</p>
     </noscript>
 
+    <div class="info-sheet" id="info-sheet" hidden>
+      <div class="info-card" role="dialog" aria-modal="true" aria-labelledby="info-title">
+        <header class="info-head">
+          <h2 id="info-title">ねこたち</h2>
+          <button type="button" class="info-close" id="info-close">閉じる</button>
+        </header>
+        <p class="lead" id="lead">七匹のねこが、今日のおみくじを引くよ</p>
+        <figure class="hero">
+          <picture>
+            <source srcset="hero.webp" type="image/webp" />
+            <img src="hero.png" width="1080" height="864" alt="絵馬の看板の下で寄り添うジル、シルバ、ハチ" />
+          </picture>
+        </figure>
+        <div class="kitten-row" id="kitten-row"></div>
+        <p class="note">ただのお楽しみ。ログイン不要です。</p>
+      </div>
+    </div>
+
     <div class="zukan" id="zukan" hidden>
       <div class="zukan-sheet" role="dialog" aria-modal="true" aria-labelledby="zukan-title">
         <header class="zukan-head">
@@ -200,6 +208,7 @@
           <button type="button" class="zukan-close" id="zukan-close" aria-label="図鑑を閉じる">閉じる</button>
         </header>
         <p class="zukan-stats" id="zukan-stats"></p>
+        <div class="zukan-scroll">
         <div class="zukan-body" id="zukan-body"></div>
         <section class="zukan-transfer">
           <h3>引き継ぎコード</h3>
@@ -211,6 +220,7 @@
           <button type="button" class="draw-btn" id="zukan-import-btn">読み込んで合体</button>
           <p class="zukan-status" id="zukan-status" role="status"></p>
         </section>
+        </div>
       </div>
       <div class="zukan-detail" id="zukan-detail" hidden>
         <button type="button" class="zukan-detail-back" id="zukan-detail-close">もどる</button>
