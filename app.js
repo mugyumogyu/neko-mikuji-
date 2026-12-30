@@ -119,7 +119,9 @@
     シルバ: "kuro",
     hachiware: "hachiware",
     hachi: "hachiware",
-    ハチ: "hachiware"
+    ハチ: "hachiware",
+    mocha: "mocha",
+    モカ: "mocha"
   };
 
   var RANK_NAMES = ["極大吉", "超大吉", "大吉", "中吉", "吉", "小吉", "凶", "大凶"];
@@ -945,6 +947,19 @@
     ]
   };
 
+  var DANMAKU_MOCHA_SECRET = [
+    "ゲーミング光りすぎ",
+    "RGBモカ",
+    "カプチーノ飲みたい",
+    "羊になった…",
+    "メカモカきた",
+    "モカが光ってる",
+    "カプチーノフラッシュ",
+    "ゲーミングすぎる",
+    "羊モカ尊い",
+    "ラテアートが動いた"
+  ];
+
   var DANMAKU_CAT = {
     kijitora: [
       "ジルきた",
@@ -1071,6 +1086,49 @@
       "ハチの正装",
       "ハチ、きちんとしてる",
       "ハチの白いお顔"
+    ],
+    mocha: [
+      "モカきた",
+      "モカだ",
+      "モカちゃん",
+      "茶白のモカ",
+      "カフェラテ色",
+      "コーヒー系猫",
+      "モカかわいすぎ",
+      "モカ推せる",
+      "モカ一生推す",
+      "モカ様",
+      "モカきたぁぁ",
+      "モカがこっち見た",
+      "モカの肉球",
+      "モカ今日の担当",
+      "モカに決めた",
+      "モカの目がきれい",
+      "黄緑の目",
+      "カラフルな首輪",
+      "モカ、がんばれ",
+      "モカありがとう",
+      "モカのひげ",
+      "モカがまばたきした",
+      "モカのしっぽ",
+      "モカ尊い",
+      "モカに会えた",
+      "茶白かわいい",
+      "モカがすり寄った",
+      "モカ、今日もかわいい",
+      "モカの小さな手",
+      "モカが箱座り",
+      "モカのお腹",
+      "モカ、こっちおいで",
+      "モカが首をかしげた",
+      "モカ、今日もよろしく",
+      "モカのあくび",
+      "モカが伸びした",
+      "モカと目が合った",
+      "モカ、待ってた",
+      "モカのにゃー",
+      "ラテアートみたい",
+      "モカの首輪がきれい"
     ],
     mashu: [
       "マッシュきた",
@@ -1662,6 +1720,9 @@
     else if (danmakuRank === "凶") pool = DANMAKU_KYO;
     else if (danmakuRank === "大凶") pool = danmakuMode === "secret" ? DANMAKU_SECRET : DANMAKU_DAIKYO;
     else pool = [];
+    if (danmakuCatId === "mocha" && danmakuRank === "大凶" && danmakuMode === "secret") {
+      catPool = catPool.concat(DANMAKU_MOCHA_SECRET);
+    }
     return catPool.length ? pool.concat(catPool) : pool;
   }
 

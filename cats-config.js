@@ -11,7 +11,7 @@
   超大吉では chodaikichi、極大吉では gokudaikichi、大凶では daikyo を出します。
   daikyo は1枚でも、複数のシークレットでも書けます。複数あるときは、その中から1枚が選ばれます。
 
-  6匹とも、ポーズ違いの絵が3枚ずつ入っています。
+  7匹とも、ポーズ違いの絵が3枚ずつ入っています。
   例:
     poses: [
       "avatars/jiru-1.webp",
@@ -25,6 +25,7 @@
   マッシュ … がっしりした白い猫のイラスト
   シフォン … 琥珀色の目の白い猫のイラスト
   ニジ     … オッドアイの白い子猫のイラスト
+  モカ     … 黄緑の目とカラフルな首輪の茶白猫のイラスト
 */
 window.NEKO_CATS = [
   {
@@ -206,5 +207,35 @@ window.NEKO_CATS = [
       ]
     },
     note: "灰色の模様とオッドアイの白い子猫"
+  },
+  {
+    id: "mocha",
+    name: "モカ",
+    poses: [
+      "avatars/mocha-1.webp",
+      "avatars/mocha-2.webp",
+      "avatars/mocha-3.webp"
+    ],
+    special: {
+      chodaikichi: {
+        src: "special/mocha-chodaikichi.webp",
+        title: "ゴールデンモカヤマトタケル"
+      },
+      gokudaikichi: {
+        src: "special/mocha-gokudaikichi.webp",
+        title: "モカでギガレインボー勇者"
+      },
+      daikyo: [
+        {
+          src: "special/mocha-daikyo.webp",
+          title: "ゲーミングメカモカ"
+        },
+        {
+          src: "special/mocha-daikyo2.webp",
+          title: "覚醒羊モカカプチーノフラッシュ"
+        }
+      ]
+    },
+    note: "黄緑の目とカラフルな首輪の茶白猫"
   }
 ];

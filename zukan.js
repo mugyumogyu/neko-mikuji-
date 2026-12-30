@@ -2,7 +2,7 @@
   "use strict";
 
   var KEY = "neko-mikuji-zukan-v1";
-  var CAT_ORDER = ["mashu", "niji", "chiffon", "kuro", "hachiware", "kijitora"];
+  var CAT_ORDER = ["mashu", "niji", "chiffon", "kuro", "hachiware", "kijitora", "mocha"];
   var SLOTS = [
     { rank: "大吉", kind: "normal", theme: "purple" },
     { rank: "中吉", kind: "normal", theme: "red" },
