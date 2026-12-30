@@ -3,6 +3,7 @@
 
   var scene = document.getElementById("pack-scene");
   var pack = document.getElementById("pack");
+  var tearHint = "";
   var lid = document.getElementById("pack-lid");
   var tear = document.getElementById("pack-tear");
   var card = document.getElementById("pack-card");
@@ -51,7 +52,9 @@
         vx: (Math.random() - 0.5) * 3.2,
         vy: -1.2 - Math.random() * 2.4,
         life: 1,
-        color: ["#fff6d2", "#f3dd9a", "#ffd1e3", "#c7e6ff", "#ffffff"][i % 5]
+        color: (tearHint === "rainbow"
+          ? ["#ff4d6d", "#ffb703", "#ffe66d", "#80ed99", "#4cc9f0", "#c77dff", "#ffffff"]
+          : ["#fff6d2", "#f3dd9a", "#ffd1e3", "#c7e6ff", "#ffffff"])[i % (tearHint === "rainbow" ? 7 : 5)]
       });
     }
     if (!raf) raf = window.requestAnimationFrame(tick);
@@ -85,12 +88,20 @@
     if (tear) tear.style.width = (progress * 100).toFixed(1) + "%";
   }
 
+  function clearFront() {
+    if (!front) return;
+    front.innerHTML = "";
+    front.removeAttribute("data-theme");
+    front.setAttribute("aria-hidden", "true");
+  }
+
   function fillFront(fortune) {
     if (!front || !fortune) return;
     var art = fortune.special ? fortune.special.src : fortune.pose;
     var title = fortune.special ? fortune.special.title : fortune.cat.name;
     front.innerHTML = "";
     front.setAttribute("data-theme", fortune.theme);
+    front.removeAttribute("aria-hidden");
     var img = document.createElement("img");
     img.src = art;
     img.alt = "";
@@ -146,6 +157,20 @@
     document.documentElement.style.removeProperty("--pack-lock-height");
   }
 
+  function packFxForced() {
+    var value = new URLSearchParams(window.location.search).get("packfx");
+    if (value === "1") return true;
+    if (value === "0") return false;
+    return null;
+  }
+
+  function shouldShowPackHint(rank) {
+    if (rank !== "極大吉" && rank !== "超大吉") return false;
+    var forced = packFxForced();
+    if (forced !== null) return forced;
+    return Math.random() < 0.8;
+  }
+
   function tearAcross(rect, clientX) {
     return Math.max(progress, (clientX - rect.left) / Math.max(80, rect.width));
   }
@@ -160,6 +185,8 @@
     clearHideTimer();
     if (scene) scene.hidden = true;
     document.body.classList.remove("is-pack", "is-pack-open", "is-pack-tearing");
+    if (scene) scene.classList.remove("is-pack-rainbow", "is-pack-gold");
+    tearHint = "";
     unlockPackViewport();
     showOpenControls();
     var cb = doneFn;
@@ -185,6 +212,7 @@
     if (inner) inner.classList.remove("is-flipped");
     sfx("slide");
     window.setTimeout(function () {
+      fillFront(fortuneRef);
       if (inner) inner.classList.add("is-flipped");
       sfx("flip");
     }, reduceMotion ? 40 : 420);
@@ -246,11 +274,21 @@
     progress = 0;
     bits = [];
     setTear(0);
-    fillFront(fortune);
+    clearFront();
     if (card) card.hidden = true;
     if (inner) inner.classList.remove("is-flipped");
     scene.hidden = false;
-    scene.setAttribute("data-theme", fortune.theme || "green");
+    scene.removeAttribute("data-theme");
+    scene.classList.remove("is-pack-rainbow", "is-pack-gold");
+    tearHint = "";
+    if (shouldShowPackHint(fortune.rank)) {
+      if (fortune.rank === "極大吉") {
+        tearHint = "rainbow";
+        scene.classList.add("is-pack-rainbow");
+      } else if (fortune.rank === "超大吉") {
+        scene.classList.add("is-pack-gold");
+      }
+    }
     lockPackViewport();
     document.body.classList.add("is-pack");
     document.body.classList.remove("is-pack-open", "is-pack-tearing");

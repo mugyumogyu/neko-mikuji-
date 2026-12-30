@@ -1973,6 +1973,16 @@
     cardFrame = window.requestAnimationFrame(tick);
   }
 
+  function mentionsRank(text) {
+    var value = String(text || "");
+    var i;
+    if (value.indexOf("SECRET") !== -1 || value.indexOf("シークレット") !== -1) return true;
+    for (i = 0; i < RANK_NAMES.length; i += 1) {
+      if (value.indexOf(RANK_NAMES[i]) !== -1) return true;
+    }
+    return false;
+  }
+
   function danmakuPool() {
     var catPool = DANMAKU_CAT[danmakuCatId] || [];
     var pool;
@@ -1991,7 +2001,11 @@
     if (danmakuRank === "大凶" && danmakuMode === "secret" && danmakuVariant === 3) {
       pool = pool.concat(DANMAKU_GHOST);
     }
-    return catPool.length ? pool.concat(catPool) : pool;
+    pool = catPool.length ? pool.concat(catPool) : pool;
+    if (danmakuScene !== "result") {
+      pool = pool.filter(function (text) { return !mentionsRank(text); });
+    }
+    return pool;
   }
 
   function pickDanmakuText(pool) {
@@ -2314,7 +2328,7 @@
     setBgmMode("duck", 0.1);
     hideEgg();
     armSkip();
-    startDanmaku(fortune, 8000);
+    startDanmaku(fortune, 8000, "reveal");
     if (reduceMotion) {
       later(finishReveal, 180);
       return;
@@ -2329,10 +2343,6 @@
         document.body.classList.add("is-burst");
         startParticles("gold");
       }, 700);
-      later(function () {
-        revealBanner.textContent = "超大吉";
-        document.body.classList.add("is-banner");
-      }, 1500);
       later(finishReveal, 2800);
       return;
     }
@@ -2357,10 +2367,6 @@
         startParticles("rainbow");
         danmakuPeak = true;
       }, 2500);
-      later(function () {
-        revealBanner.textContent = "極大吉";
-        document.body.classList.add("is-banner");
-      }, 3200);
       later(finishReveal, 4500);
       return;
     }
@@ -2372,11 +2378,7 @@
       drawHint.textContent = fortune.variant === 3 ? "……夜風が、ひやりとする" : "……なんだか、さえない気配";
       playFanfare("gloom");
       later(function () {
-        revealBanner.textContent = "大凶…";
-        document.body.classList.add("is-banner");
-      }, 280);
-      later(function () {
-        document.body.classList.remove("is-gloom", "is-banner");
+        document.body.classList.remove("is-gloom");
         document.body.classList.add("is-crack", "is-burst", "is-secret-flip", "is-shock");
         revealBanner.textContent = "";
         drawHint.textContent = fortune.variant === 3 ? "青い火が、ふわりと浮かんだ" : "ひびの向こうから、白い光が";
@@ -2385,10 +2387,6 @@
         playSakibare("secret");
         if (fortune.variant === 3) playGhostFlip();
       }, 1200);
-      later(function () {
-        revealBanner.textContent = "SECRET";
-        document.body.classList.add("is-banner");
-      }, 1750);
       later(finishReveal, 3100);
       return;
     }
