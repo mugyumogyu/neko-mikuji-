@@ -53,7 +53,10 @@
     return { star: 5, ufo: 1 };
   }
 
-  function pickCameos(rank) {
+  function pickCameos(rank, fortune) {
+    if (fortune && fortune.pity && (rank === "超大吉" || rank === "極大吉")) {
+      return { star: true, ufo: true };
+    }
     var rates = cameoRates(rank);
     var picked = {
       star: chance(rates.star),
@@ -187,7 +190,7 @@
   function maybeCameo(fortune, t, cinemaPlan) {
     if (!fortune || !cinemaPlan) return;
     if (!cameoPlan || cameoPlan.rank !== fortune.rank || cameoPlan.started !== cinemaPlan) {
-      cameoPlan = { rank: fortune.rank, started: cinemaPlan, picked: pickCameos(fortune.rank), shown: {} };
+      cameoPlan = { rank: fortune.rank, started: cinemaPlan, picked: pickCameos(fortune.rank, fortune), shown: {} };
     }
     if (layer) layer.hidden = false;
     var fallStart = cinemaPlan.introEnd;
@@ -235,14 +238,14 @@
     document.body.classList.add("is-meteor");
     var secret = fortune.rank === "大凶";
     var target = secret ? -1 : rankIndex(fortune.rank);
-    var cameos = pickCameos(fortune.rank);
+    var cameos = pickCameos(fortune.rank, fortune);
     var steps = secret ? 2 : Math.max(1, target + 1);
     var base = secret ? 2200 : fortune.rank === "極大吉" ? 5000 : fortune.rank === "超大吉" ? 4200 : fortune.rank === "大吉" ? 3400 : 2200;
     var stalls = [];
     var extra = 0;
     var i;
     for (i = 0; i < steps; i += 1) {
-      var stall = !secret && target >= 3 && i < target && chance(25);
+      var stall = !fortune.pity && !secret && target >= 3 && i < target && chance(25);
       stalls.push(stall);
       if (stall) extra += 520;
     }

@@ -274,6 +274,9 @@
       var item = state.items[key];
       payload.i[key] = [item.first, item.count];
     });
+    if (window.NekoPity && typeof window.NekoPity.count === "function") {
+      payload.p = window.NekoPity.count();
+    }
     var json = JSON.stringify(payload);
     var packed = btoa(unescape(encodeURIComponent(json)));
     return "NM1." + packed + "." + checksum(packed);
@@ -321,6 +324,9 @@
       }
     });
     state.draws = Math.max(state.draws, Number(data.d) || 0);
+    if (data.p != null && window.NekoPity && typeof window.NekoPity.merge === "function") {
+      window.NekoPity.merge(Number(data.p) || 0);
+    }
     orderedCats().forEach(function (cat) {
       if (catProgress(cat.id) === SLOTS.length && state.cheered.cats.indexOf(cat.id) === -1) {
         state.cheered.cats.push(cat.id);

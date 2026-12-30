@@ -74,7 +74,18 @@
   var tiltX = 0;
   var tiltY = 0;
   var tiltPointerAt = 0;
-  var debug = { rank: "", catId: "", variant: 0, active: false };
+  var debug = { rank: "", catId: "", variant: 0, tenjo: null, active: false };
+  var PITY_KEY = "neko-mikuji-pity-v1";
+  var PITY_EVERY = 30;
+  var pityStored = 0;
+  var pitySession = null;
+  var yokokuShown = false;
+  var yokokuTimers = [];
+  try {
+    pityStored = Math.max(0, parseInt(window.localStorage.getItem(PITY_KEY) || "0", 10) || 0);
+  } catch (err) {
+    pityStored = 0;
+  }
   var soundOn = true;
   var audioCtx = null;
   var masterGain = null;
@@ -127,6 +138,7 @@
 
   var RANK_NAMES = ["極大吉", "超大吉", "大吉", "中吉", "吉", "小吉", "凶", "大凶"];
   debug = readDebug();
+  if (debug.tenjo != null) pitySession = debug.tenjo;
 
   var DANMAKU_RARE = [
     "キタキタキター！！",
@@ -1284,9 +1296,139 @@
     var catKey = params.get("cat") || "";
     var catId = CAT_ALIASES[catKey] || "";
     var variant = parseInt(params.get("v") || "", 10);
+    var tenjoRaw = params.get("tenjo");
+    var tenjo = tenjoRaw == null || tenjoRaw === "" ? null : parseInt(tenjoRaw, 10);
     if (RANK_NAMES.indexOf(rank) === -1) rank = "";
     if (!variant || variant < 1) variant = 0;
-    return { rank: rank, catId: catId, variant: variant, active: Boolean(rank || catId) };
+    if (tenjo == null || isNaN(tenjo) || tenjo < 0) tenjo = null;
+    else tenjo = Math.min(tenjo, 9999);
+    return { rank: rank, catId: catId, variant: variant, tenjo: tenjo, active: Boolean(rank || catId) };
+  }
+
+  function pityCount() {
+    return pitySession != null ? pitySession : pityStored;
+  }
+
+  function pityRemaining() {
+    var mod = pityCount() % PITY_EVERY;
+    return mod === 0 ? PITY_EVERY : PITY_EVERY - mod;
+  }
+
+  function nextIsPity() {
+    return pityCount() % PITY_EVERY === PITY_EVERY - 1;
+  }
+
+  function savePity(value) {
+    pityStored = Math.max(0, value | 0);
+    try {
+      window.localStorage.setItem(PITY_KEY, String(pityStored));
+    } catch (err) {}
+  }
+
+  function updatePityUi() {
+    var label = document.getElementById("pity-label");
+    var fill = document.getElementById("pity-fill");
+    var readyBanner = document.getElementById("pity-ready");
+    var left = pityRemaining();
+    var progress = ((PITY_EVERY - left) / PITY_EVERY) * 100;
+    if (label) label.textContent = "天井まであと " + left + " 回";
+    if (fill) fill.style.width = progress + "%";
+    var waiting = nextIsPity() && !drawPanel.hidden && !drawing && !debug.rank;
+    if (readyBanner) readyBanner.hidden = !waiting;
+    document.body.classList.toggle("is-tenjo-ready", waiting);
+  }
+
+  function clearYokokuTimers() {
+    yokokuTimers.forEach(function (id) {
+      window.clearTimeout(id);
+    });
+    yokokuTimers = [];
+  }
+
+  function yokokuLater(fn, ms) {
+    yokokuTimers.push(window.setTimeout(fn, ms));
+  }
+
+  function spawnYokokuComments() {
+    if (!danmakuEl || reduceMotion) return;
+    ["天井きたぁ", "録画準備しろ", "次は確定", "画面録画スタンバイ"].forEach(function (text, index) {
+      yokokuLater(function () {
+        var el = document.createElement("span");
+        el.className = "danmaku-item is-gold";
+        el.textContent = text;
+        el.style.top = 14 + index * 12 + "%";
+        el.style.animationDuration = "2.4s";
+        danmakuEl.appendChild(el);
+        yokokuLater(function () {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 2400);
+      }, index * 220);
+    });
+  }
+
+  function playYokokuSfx() {
+    unlockAudio();
+    if (!canSound()) return;
+    var now = audioCtx.currentTime;
+    tone("sawtooth", 220, now, 0.18, 0.08, 440);
+    tone("square", 330, now + 0.16, 0.16, 0.07, 660);
+    tone("sine", 880, now + 0.32, 0.28, 0.1, 1320);
+    tone("triangle", 523, now + 0.5, 0.4, 0.08, 784);
+  }
+
+  function playYokoku() {
+    var box = document.getElementById("tenjo-yokoku");
+    if (!box || drawPanel.hidden || !nextIsPity()) return;
+    clearYokokuTimers();
+    yokokuShown = true;
+    box.hidden = false;
+    box.classList.remove("is-confirm");
+    document.body.classList.add("is-tenjo-yokoku");
+    playYokokuSfx();
+    spawnYokokuComments();
+    yokokuLater(function () {
+      box.classList.add("is-confirm");
+    }, reduceMotion ? 200 : 900);
+    yokokuLater(function () {
+      box.hidden = true;
+      document.body.classList.remove("is-tenjo-yokoku");
+    }, reduceMotion ? 1400 : 3200);
+  }
+
+  function maybePlayYokoku() {
+    updatePityUi();
+    if (!debug.rank && !drawing && nextIsPity() && !drawPanel.hidden && !yokokuShown) playYokoku();
+  }
+
+  function showTenjoStamp() {
+    var stamp = document.getElementById("tenjo-stamp");
+    if (!stamp) return;
+    stamp.hidden = false;
+    stamp.classList.remove("is-on");
+    void stamp.offsetWidth;
+    stamp.classList.add("is-on");
+    window.setTimeout(function () {
+      stamp.hidden = true;
+      stamp.classList.remove("is-on");
+    }, 1100);
+  }
+
+  function pickPityRank() {
+    var roll = randomInt(100);
+    if (roll < 50) return findRank("超大吉");
+    if (roll < 65) return findRank("極大吉");
+    return findRank("大凶");
+  }
+
+  function noteRealDraw() {
+    if (debug.rank) return false;
+    var guaranteed = nextIsPity();
+    var next = pityCount() + 1;
+    if (pitySession != null) pitySession = next;
+    savePity(Math.max(pityStored, next));
+    yokokuShown = false;
+    updatePityUi();
+    return guaranteed;
   }
 
   function randomInt(max) {
@@ -1503,13 +1645,15 @@
     });
   }
 
-  function drawFortune() {
-    var rank = (debug.rank && findRank(debug.rank)) || pickWeighted(fortunes.ranks);
-    var cat = debug.catId ? findCat(debug.catId) : null;
+  function drawFortune(pity) {
+    var rank = (debug.rank && findRank(debug.rank)) || (pity ? pickPityRank() : pickWeighted(fortunes.ranks));
+    var cat = debug.catId && !pity ? findCat(debug.catId) : null;
     if (!cat) {
-      var catPool = cats.filter(function (item) {
-        return recent.cats.indexOf(item.id) === -1;
-      });
+      var catPool = pity
+        ? cats.slice()
+        : cats.filter(function (item) {
+            return recent.cats.indexOf(item.id) === -1;
+          });
       if (!catPool.length) catPool = cats.slice();
       cat = catPool[randomInt(catPool.length)];
       remember(recent.cats, cat.id, Math.max(1, cats.length - 1));
@@ -1544,6 +1688,7 @@
       pose: pickPose(cat),
       special: special,
       variant: variant,
+      pity: Boolean(pity),
       lines: lines,
       color: pickFresh(fortunes.colors, recent.colors, 6),
       item: pickFresh(fortunes.items, recent.items, 8),
@@ -2014,6 +2159,7 @@
     stopTilt();
     stopCardBits();
     resetGacha();
+    maybePlayYokoku();
   }
 
   function finishReveal() {
@@ -2148,7 +2294,12 @@
     clearRevealTimers();
     clearRevealClasses();
     clearDanmaku();
+    clearYokokuTimers();
     stopTension();
+    var yokoku = document.getElementById("tenjo-yokoku");
+    if (yokoku) yokoku.hidden = true;
+    document.body.classList.remove("is-tenjo-yokoku", "is-tenjo-ready");
+    var pity = noteRealDraw();
     setDrawing(true);
     showDraw();
     var machineRect = gachaEl.getBoundingClientRect();
@@ -2156,7 +2307,9 @@
     if (machineRect.top < 0 || hintRect.bottom > window.innerHeight) {
       drawHint.scrollIntoView({ block: "end", inline: "nearest" });
     }
-    playGacha(drawFortune());
+    var fortune = drawFortune(pity);
+    if (pity) showTenjoStamp();
+    playGacha(fortune);
   }
 
   function onSkip(event) {
@@ -2925,7 +3078,9 @@
         drawBtn.disabled = !ready;
         if (gachaLever) gachaLever.disabled = !ready;
         loadError.hidden = ready;
+        updatePityUi();
         if (ready && debug.active) draw();
+        else if (ready) maybePlayYokoku();
       })
       .catch(function () {
         ready = false;
@@ -2936,7 +3091,14 @@
   }
 
   drawBtn.addEventListener("click", draw);
-  againBtn.addEventListener("click", draw);
+  againBtn.addEventListener("click", function () {
+    if (!debug.rank && nextIsPity()) {
+      showDraw();
+      window.scrollTo(0, 0);
+      return;
+    }
+    draw();
+  });
   shareBtn.addEventListener("click", share);
   document.addEventListener("pointerup", onSkip);
   ["touchstart", "pointerdown", "click"].forEach(function (type) {
@@ -2997,5 +3159,17 @@
     },
     setBgmMode: setBgmMode
   };
+  window.NekoPity = {
+    count: function () {
+      return pityCount();
+    },
+    merge: function (value) {
+      var incoming = Math.max(0, Number(value) || 0);
+      if (pitySession != null) pitySession = Math.max(pitySession, incoming);
+      savePity(Math.max(pityStored, incoming));
+      updatePityUi();
+    }
+  };
+  updatePityUi();
   start();
 })();

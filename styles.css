@@ -3369,3 +3369,144 @@ body.reveal-ghost .reveal::after {
 .zukan-card.is-ghost {
   box-shadow: 0 0 0 1px rgba(170, 190, 255, 0.7), 0 0 12px rgba(120, 140, 255, 0.45);
 }
+
+.pity {
+  margin: 10px auto 0;
+  max-width: 240px;
+  padding: 6px 10px 8px;
+  border-radius: 999px;
+  background: rgba(255, 248, 238, 0.12);
+  border: 1px solid rgba(243, 221, 154, 0.45);
+}
+
+.pity-label {
+  margin: 0 0 4px;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #ffe9a8;
+  letter-spacing: 0.04em;
+}
+
+.pity-bar {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(40, 8, 8, 0.45);
+  overflow: hidden;
+}
+
+.pity-bar span {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #f3dd9a, #ff8ad4, #8ad4ff);
+}
+
+.pity-ready {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  text-align: center;
+  font-weight: 700;
+  color: #3a2208;
+  background: linear-gradient(90deg, #ffe08a, #fff4c8, #ffd0f0);
+  box-shadow: 0 0 16px rgba(255, 214, 90, 0.55);
+}
+
+.tenjo-yokoku {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: rgba(20, 4, 8, 0.28);
+}
+
+.tenjo-yokoku[hidden],
+.tenjo-stamp[hidden] {
+  display: none;
+}
+
+.tenjo-flash,
+.tenjo-confirm {
+  margin: 0;
+  font-weight: 700;
+  text-align: center;
+  text-shadow: 0 2px 0 rgba(40, 8, 8, 0.45);
+}
+
+.tenjo-flash {
+  font-size: clamp(2rem, 9vw, 3.4rem);
+  color: #fff4c4;
+  animation: tenjo-flash 0.28s steps(2, end) infinite;
+}
+
+.tenjo-confirm {
+  display: none;
+  font-size: clamp(1.5rem, 7vw, 2.6rem);
+  background: linear-gradient(90deg, #ffe08a, #ff7ad9, #8ad4ff, #ffe08a);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: tenjo-rainbow 0.8s linear infinite;
+}
+
+.tenjo-yokoku.is-confirm .tenjo-flash {
+  display: none;
+}
+
+.tenjo-yokoku.is-confirm .tenjo-confirm {
+  display: block;
+}
+
+.tenjo-stamp {
+  position: fixed;
+  left: 50%;
+  top: 18%;
+  z-index: 65;
+  margin: 0;
+  padding: 8px 16px;
+  border: 3px solid #fff4c4;
+  border-radius: 12px;
+  transform: translateX(-50%) rotate(-8deg);
+  font-size: clamp(1.35rem, 6.2vw, 2.2rem);
+  font-weight: 700;
+  color: #7a1212;
+  background: #ffe08a;
+  box-shadow: 0 0 24px rgba(255, 210, 80, 0.8);
+  white-space: nowrap;
+}
+
+.tenjo-stamp.is-on {
+  animation: tenjo-stamp 1.05s ease-out both;
+}
+
+body.is-tenjo-ready .gacha-machine {
+  filter: drop-shadow(0 0 8px #fff4c4) drop-shadow(0 0 22px rgba(255, 196, 40, 1)) drop-shadow(0 10px 16px rgba(40, 8, 8, 0.35));
+}
+
+@keyframes tenjo-flash {
+  50% { opacity: 0.15; transform: scale(1.06); }
+}
+
+@keyframes tenjo-rainbow {
+  to { background-position: 200% 0; }
+}
+
+@keyframes tenjo-stamp {
+  0% { opacity: 0; transform: translateX(-50%) rotate(-8deg) scale(1.4); }
+  20% { opacity: 1; transform: translateX(-50%) rotate(-8deg) scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tenjo-flash,
+  .tenjo-confirm,
+  .tenjo-stamp.is-on {
+    animation: none;
+  }
+}

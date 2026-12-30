@@ -146,7 +146,7 @@
       steps.push({ at: t + 0.2, color: "ash", stall: false });
     } else {
       for (i = 0; i <= target; i += 1) {
-        var stall = target >= 3 && i < target && Math.random() < 0.25;
+        var stall = !fortune.pity && target >= 3 && i < target && Math.random() < 0.25;
         steps.push({ at: t, color: STEP_COLORS[i], stall: stall });
         t += gap + (stall ? 0.38 : 0);
       }

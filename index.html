@@ -88,6 +88,11 @@
         </div>
 
         <h2 id="draw-title" class="sr-only">おみくじを引く</h2>
+        <div class="pity" id="pity-badge">
+          <p class="pity-label" id="pity-label">天井まであと 30 回</p>
+          <div class="pity-bar" aria-hidden="true"><span id="pity-fill"></span></div>
+        </div>
+        <p class="pity-ready" id="pity-ready" hidden>🎬 次はレア確定！録画の準備をしてね</p>
         <p class="hint" id="draw-hint">手を下ろしてね！</p>
         <button type="button" class="draw-btn" id="draw-btn">おみくじを引く</button>
         <button type="button" class="zukan-open" id="zukan-open-home">📖 にゃん図鑑</button>
@@ -162,6 +167,11 @@
       </section>
     </main>
 
+    <div class="tenjo-yokoku" id="tenjo-yokoku" hidden aria-live="polite">
+      <p class="tenjo-flash" id="tenjo-flash">次回予告！</p>
+      <p class="tenjo-confirm" id="tenjo-confirm">次回レアキャラ確定！？</p>
+    </div>
+    <p class="tenjo-stamp" id="tenjo-stamp" hidden>天井発動！！</p>
     <div class="danmaku" id="danmaku" aria-hidden="true"></div>
     <audio id="ios-silent" playsinline webkit-playsinline loop preload="auto" hidden src="data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAABAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//"></audio>
     <button type="button" class="sound-toggle" id="sound-toggle" aria-pressed="true" aria-label="音を消す">🔊</button>
@@ -193,7 +203,7 @@
         <div class="zukan-body" id="zukan-body"></div>
         <section class="zukan-transfer">
           <h3>引き継ぎコード</h3>
-          <p class="zukan-note">図鑑はこのブラウザに保存されます。本家と控えのサイトでは別々に残りますが、このコードはどちらでも使えます。</p>
+          <p class="zukan-note">図鑑と天井の回数はこのブラウザに保存されます。本家と控えのサイトでは別々に残りますが、このコードはどちらでも使えます。読み込むと、天井の回数は多いほうを残します。</p>
           <button type="button" class="zukan-export" id="zukan-export">コードをコピー</button>
           <p class="zukan-code" id="zukan-code" hidden></p>
           <label class="zukan-import-label" for="zukan-import">コードを貼り付けて読み込む</label>
