@@ -91,17 +91,19 @@
       </section>
 
       <section class="result" id="result-panel" hidden aria-live="polite" aria-atomic="true">
+        <div class="result-fx" id="result-fx" aria-hidden="true"></div>
         <div class="result-stage" id="result-stage">
           <div class="card-rays" id="card-rays" aria-hidden="true"></div>
           <canvas class="card-canvas" id="card-canvas" aria-hidden="true"></canvas>
           <div class="slip-tilt" id="slip-tilt">
-            <article class="slip" id="slip" data-theme="green">
+            <article class="slip tcg" id="slip" data-theme="green">
               <div class="slip-holo" aria-hidden="true"></div>
               <div class="slip-emboss" aria-hidden="true"></div>
               <div class="slip-glare" aria-hidden="true"></div>
               <div class="slip-shine" aria-hidden="true"></div>
               <div class="slip-sparkles" aria-hidden="true"></div>
               <div class="slip-foil" aria-hidden="true"></div>
+              <div class="tcg-parallax" aria-hidden="true"></div>
               <header class="slip-top">
                 <p class="slip-logo">
                   <svg class="slip-logo-mark" viewBox="0 0 32 32" aria-hidden="true">
@@ -134,15 +136,18 @@
                 <p class="special-giver">今日引いてくれたのは <strong id="special-name"></strong></p>
               </figure>
               <p class="slip-rank" id="result-rank">吉</p>
+              <p class="tcg-stars" id="result-stars" aria-hidden="true">★★</p>
               <p class="slip-theme" id="result-theme"></p>
               <p class="slip-verse" id="result-verse"></p>
-              <dl class="slip-lines" id="result-lines"></dl>
-              <div class="lucky">
-                <p><span>ラッキーカラー</span><strong id="result-color"></strong></p>
-                <p><span>ラッキーアイテム</span><strong id="result-item"></strong></p>
-              </div>
-              <p class="slip-hash">#ねこみくじ</p>
             </article>
+          </div>
+        </div>
+
+        <div class="fortune-tray">
+          <dl class="slip-lines" id="result-lines"></dl>
+          <div class="lucky">
+            <p><span>ラッキーカラー</span><strong id="result-color"></strong></p>
+            <p><span>ラッキーアイテム</span><strong id="result-item"></strong></p>
           </div>
         </div>
 
@@ -166,6 +171,32 @@
     <audio id="ios-silent" playsinline webkit-playsinline loop preload="auto" hidden src="data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAABAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//"></audio>
     <button type="button" class="sound-toggle" id="sound-toggle" aria-pressed="true" aria-label="音を消す">🔊</button>
     <div class="saki-flash" id="saki-flash" hidden aria-hidden="true"></div>
+
+    <div class="pack-scene" id="pack-scene" hidden>
+      <div class="pack-glow" aria-hidden="true"></div>
+      <div class="pack" id="pack">
+        <div class="pack-foil" aria-hidden="true"></div>
+        <div class="pack-print">
+          <span class="pack-paw" aria-hidden="true"></span>
+          <strong>ねこみくじ</strong>
+          <em>今日の一枚</em>
+        </div>
+        <div class="pack-lid" id="pack-lid" aria-hidden="true"></div>
+        <div class="pack-tear" id="pack-tear" aria-hidden="true"></div>
+      </div>
+      <div class="pack-card" id="pack-card" hidden>
+        <div class="pack-card-inner" id="pack-card-inner">
+          <div class="tcg-back" aria-hidden="true">
+            <span class="tcg-back-paw"></span>
+            <strong>ねこみくじ</strong>
+          </div>
+          <div class="tcg-front-mini" id="pack-card-front"></div>
+        </div>
+      </div>
+      <canvas class="pack-canvas" id="pack-canvas" aria-hidden="true"></canvas>
+      <p class="pack-hint" id="pack-hint">パックの上を横になぞって破る</p>
+      <button type="button" class="pack-tap" id="pack-tap">タップで開封</button>
+    </div>
 
     <div class="reveal" id="reveal" hidden>
       <div class="reveal-dim" aria-hidden="true"></div>
@@ -206,8 +237,16 @@
       </div>
       <div class="zukan-detail" id="zukan-detail" hidden>
         <button type="button" class="zukan-detail-back" id="zukan-detail-close">もどる</button>
-        <img id="zukan-detail-photo" alt="" width="320" height="320" />
-        <p class="zukan-detail-title" id="zukan-detail-title"></p>
+        <div class="zukan-tilt" id="zukan-tilt">
+          <article class="slip tcg zukan-tcg" id="zukan-tcg" data-theme="green">
+            <div class="slip-holo" aria-hidden="true"></div>
+            <div class="slip-glare" aria-hidden="true"></div>
+            <div class="slip-foil" aria-hidden="true"></div>
+            <div class="tcg-parallax" aria-hidden="true"></div>
+            <img id="zukan-detail-photo" alt="" width="320" height="320" />
+            <p class="zukan-detail-title" id="zukan-detail-title"></p>
+          </article>
+        </div>
         <p class="zukan-detail-meta" id="zukan-detail-meta"></p>
       </div>
       <div class="zukan-confetti" id="zukan-confetti" aria-hidden="true"></div>
@@ -215,6 +254,7 @@
 
     <script src="cats-config.js"></script>
     <script src="app.js"></script>
+    <script src="pack.js"></script>
     <script src="zukan.js"></script>
     <script src="cinema.js"></script>
     <script src="meteor.js"></script>

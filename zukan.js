@@ -175,6 +175,43 @@
     });
   }
 
+  var zukanTilt = document.getElementById("zukan-tilt");
+  var zukanCard = document.getElementById("zukan-tcg");
+  var zukanTiltOn = false;
+  var zukanTiltX = 0;
+  var zukanTiltY = 0;
+  var zukanTargetX = 0;
+  var zukanTargetY = 0;
+  var zukanTiltFrame = 0;
+
+  function tickZukanTilt() {
+    if (!zukanTiltOn || !zukanTilt) return;
+    zukanTiltX += (zukanTargetX - zukanTiltX) * 0.16;
+    zukanTiltY += (zukanTargetY - zukanTiltY) * 0.16;
+    zukanTilt.style.transform = "rotateX(" + zukanTiltX.toFixed(2) + "deg) rotateY(" + zukanTiltY.toFixed(2) + "deg)";
+    if (zukanCard) {
+      zukanCard.style.setProperty("--shine-x", (50 + zukanTiltY * 3.1).toFixed(1) + "%");
+      zukanCard.style.setProperty("--shine-y", (40 - zukanTiltX * 3.2).toFixed(1) + "%");
+    }
+    zukanTiltFrame = window.requestAnimationFrame(tickZukanTilt);
+  }
+
+  function startZukanTilt() {
+    zukanTiltOn = true;
+    if (!zukanTiltFrame) zukanTiltFrame = window.requestAnimationFrame(tickZukanTilt);
+  }
+
+  function stopZukanTilt() {
+    zukanTiltOn = false;
+    if (zukanTiltFrame) window.cancelAnimationFrame(zukanTiltFrame);
+    zukanTiltFrame = 0;
+    zukanTiltX = 0;
+    zukanTiltY = 0;
+    zukanTargetX = 0;
+    zukanTargetY = 0;
+    if (zukanTilt) zukanTilt.style.transform = "";
+  }
+
   function openDetail(cat, slot, item) {
     if (!detail) return;
     var photo = document.getElementById("zukan-detail-photo");
@@ -186,11 +223,19 @@
     meta.textContent = "はじめて " + item.first + "　" + item.count + "回";
     detail.hidden = false;
     detail.setAttribute("data-theme", slot.theme);
-    detail.classList.toggle("is-holo", slot.kind !== "normal");
+    detail.classList.add("is-holo");
+    if (zukanCard) {
+      zukanCard.setAttribute("data-theme", slot.theme);
+      zukanCard.classList.toggle("is-fullart", slot.kind !== "normal");
+      zukanCard.classList.add("is-holo");
+      zukanCard.classList.toggle("is-ghost-secret", slot.variant === 3);
+    }
+    startZukanTilt();
   }
 
   function closeDetail() {
     if (detail) detail.hidden = true;
+    stopZukanTilt();
   }
 
   function openPanel() {
@@ -364,6 +409,20 @@
   if (closeBtn) closeBtn.addEventListener("click", closePanel);
   var detailClose = document.getElementById("zukan-detail-close");
   if (detailClose) detailClose.addEventListener("click", closeDetail);
+  if (zukanCard) {
+    zukanCard.addEventListener("pointermove", function (event) {
+      if (!zukanTiltOn) return;
+      var rect = zukanCard.getBoundingClientRect();
+      var px = (event.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
+      var py = (event.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
+      zukanTargetY = px * 16;
+      zukanTargetX = -py * 12;
+    });
+    zukanCard.addEventListener("pointerleave", function () {
+      zukanTargetX = 0;
+      zukanTargetY = 0;
+    });
+  }
   var exportBtn = document.getElementById("zukan-export");
   if (exportBtn) exportBtn.addEventListener("click", copyCode);
   var importBtn = document.getElementById("zukan-import-btn");

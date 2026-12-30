@@ -39,7 +39,17 @@
   var specialTitle = document.getElementById("special-title");
   var specialName = document.getElementById("special-name");
   var secretBadge = document.getElementById("secret-badge");
+  var starsEl = document.getElementById("result-stars");
   var dateEl = document.getElementById("result-date");
+  var LINE_ICONS = {
+    願望: "✦",
+    仕事: "◆",
+    恋愛: "♥",
+    健康: "❀",
+    金運: "●",
+    待ち人: "☾",
+    動物運: "♣"
+  };
   var gachaEl = document.getElementById("gacha");
   var gachaLever = document.getElementById("gacha-lever");
   var gachaEgg = document.getElementById("gacha-egg");
@@ -1318,7 +1328,8 @@
     if (!variant || variant < 1) variant = 0;
     if (tenjo == null || isNaN(tenjo) || tenjo < 0) tenjo = null;
     else tenjo = Math.min(tenjo, 9999);
-    return { rank: rank, catId: catId, variant: variant, tenjo: tenjo, testRank: testRank, testCat: testCat, testVariant: testVariant, active: Boolean(rank || catId) };
+    var skipPack = params.get("skippack") === "1";
+    return { rank: rank, catId: catId, variant: variant, tenjo: tenjo, testRank: testRank, testCat: testCat, testVariant: testVariant, skipPack: skipPack, active: Boolean(rank || catId) };
   }
 
   function pityCount() {
@@ -1668,18 +1679,26 @@
     return fortune.rank === "大凶" ? "大凶（シークレット）" : fortune.rank;
   }
 
+  function rarityStars(rank) {
+    if (rank === "極大吉" || rank === "大凶") return "★★★★★";
+    if (rank === "超大吉") return "★★★★";
+    if (rank === "大吉") return "★★★";
+    if (rank === "中吉" || rank === "吉") return "★★";
+    return "★";
+  }
+
   function renderFortune(fortune) {
     slip.setAttribute("data-theme", fortune.theme);
-    slip.classList.remove("is-gacha-gold", "is-gacha-rainbow", "is-gacha-purple", "is-gacha-secret", "is-special", "is-holo", "is-ghost-secret");
-    if (fortune.theme === "gold" || fortune.theme === "rainbow" || fortune.theme === "purple" || fortune.theme === "secret") {
-      slip.classList.add("is-holo");
-    }
+    slip.setAttribute("data-rank", fortune.rank);
+    slip.classList.remove("is-gacha-gold", "is-gacha-rainbow", "is-gacha-purple", "is-gacha-secret", "is-special", "is-holo", "is-ghost-secret", "is-fullart");
+    slip.classList.add("is-holo");
     if (fortune.theme === "gold") slip.classList.add("is-gacha-gold");
     if (fortune.theme === "rainbow") slip.classList.add("is-gacha-rainbow");
     if (fortune.theme === "purple") slip.classList.add("is-gacha-purple");
     if (fortune.theme === "secret") slip.classList.add("is-gacha-secret");
-    if (fortune.special) slip.classList.add("is-special");
-    rankEl.textContent = rankLabel(fortune);
+    if (fortune.special) slip.classList.add("is-special", "is-fullart");
+    rankEl.textContent = fortune.rank;
+    if (starsEl) starsEl.textContent = rarityStars(fortune.rank);
     themeEl.textContent = fortune.colorName + "の運勢";
     verseEl.textContent = fortune.verse;
     colorEl.textContent = fortune.color;
@@ -1707,13 +1726,19 @@
       specialTitle.textContent = "";
       specialName.textContent = "";
       if (secretBadge) secretBadge.hidden = true;
+      slip.classList.remove("is-ghost-secret");
     }
     linesEl.replaceChildren();
     fortune.lines.forEach(function (line) {
       var row = document.createElement("div");
       var dt = document.createElement("dt");
       var dd = document.createElement("dd");
-      dt.textContent = line.category;
+      var icon = document.createElement("span");
+      icon.className = "line-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = LINE_ICONS[line.category] || "・";
+      dt.appendChild(icon);
+      dt.appendChild(document.createTextNode(line.category));
       dd.textContent = line.text;
       row.appendChild(dt);
       row.appendChild(dd);
@@ -2210,8 +2235,7 @@
     document.body.classList.toggle("is-ghost-secret", fortune.rank === "大凶" && fortune.variant === 3);
     document.body.setAttribute("data-theme", fortune.theme);
     shareStatus.textContent = "";
-    if (slip.classList.contains("is-holo")) startTilt();
-    else stopTilt();
+    startTilt();
     if (fortune.special) {
       startCardBits(fortune.theme === "rainbow" ? "rainbow" : fortune.theme === "secret" ? "secret" : "gold");
       if (danmakuRank === "極大吉") danmakuPeak = false;
@@ -2246,17 +2270,36 @@
     var skipped = skippedReveal;
     skippedReveal = false;
     clearDanmaku();
-    showResult(fortune);
-    if (!skipped && fortune) {
-      startDanmaku(
-        fortune,
-        fortune.rank === "極大吉" ? 1600 : fortune.rank === "超大吉" || fortune.rank === "大凶" ? 1200 : 900,
-        "result",
-        fortune.rank === "大凶" ? "secret" : ""
-      );
-      if (fortune.rank === "極大吉") danmakuPeak = false;
-      later(clearDanmaku, fortune.rank === "極大吉" ? 4200 : fortune.rank === "大凶" ? 3600 : 3400);
+    revealOrPack(fortune, skipped);
+  }
+
+  function revealOrPack(fortune, skipped) {
+    var skipPack = reduceMotion || debug.skipPack || !window.NekoPack;
+    if (skipPack) {
+      showResult(fortune);
+      if (!skipped && fortune) {
+        startDanmaku(
+          fortune,
+          fortune.rank === "極大吉" ? 1600 : fortune.rank === "超大吉" || fortune.rank === "大凶" ? 1200 : 900,
+          "result",
+          fortune.rank === "大凶" ? "secret" : ""
+        );
+      }
+      return;
     }
+    clearRevealClasses();
+    if (revealEl) revealEl.hidden = true;
+    window.NekoPack.play(fortune, function () {
+      showResult(fortune);
+      if (!skipped && fortune) {
+        startDanmaku(
+          fortune,
+          fortune.rank === "極大吉" ? 1600 : fortune.rank === "超大吉" || fortune.rank === "大凶" ? 1200 : 900,
+          "result",
+          fortune.rank === "大凶" ? "secret" : ""
+        );
+      }
+    });
   }
 
   function armSkip() {
@@ -2386,6 +2429,7 @@
   }
 
   function onSkip(event) {
+    if (window.NekoPack && window.NekoPack.playing()) return;
     if (!drawing || !skipArmed || !pendingFortune) return;
     if (event.target && event.target.closest && event.target.closest("a")) return;
     event.preventDefault();
@@ -2977,6 +3021,36 @@
     trackNode(shimmer);
   }
 
+  function playPackSound(kind) {
+    if (!canSound()) return;
+    var now = audioCtx.currentTime;
+    if (kind === "pack") {
+      tone("triangle", 220, now, 0.16, 0.05, 330);
+      return;
+    }
+    if (kind === "rip") {
+      noiseBurst(now, 0.05, 0.045, 1800);
+      return;
+    }
+    if (kind === "tear") {
+      noiseBurst(now, 0.18, 0.08, 900);
+      tone("sawtooth", 180, now, 0.16, 0.04, 90);
+      return;
+    }
+    if (kind === "slide") {
+      tone("sine", 420, now, 0.18, 0.05, 680);
+      return;
+    }
+    if (kind === "flip") {
+      tone("triangle", 520, now, 0.12, 0.06, 880);
+      tone("sine", 980, now + 0.08, 0.16, 0.04, 1400);
+      return;
+    }
+    if (kind === "shine") {
+      tone("sine", 1200, now, 0.12, 0.03, 1800);
+    }
+  }
+
   function playGhostFlip() {
     if (!canSound()) return;
     var now = audioCtx.currentTime;
@@ -3224,6 +3298,15 @@
     slip.addEventListener("pointerleave", function () {
       tiltPointerAt = 0;
     });
+    var shineArmed = false;
+    slip.addEventListener("pointerdown", function () {
+      shineArmed = true;
+    });
+    slip.addEventListener("pointermove", function () {
+      if (!shineArmed) return;
+      shineArmed = false;
+      playPackSound("shine");
+    });
   }
   window.addEventListener("deviceorientation", onOrient);
   window.NekoMikuji = {
@@ -3246,7 +3329,11 @@
       tone(type, freq, audioCtx.currentTime, dur, peak, slideTo);
     },
     setBgmMode: setBgmMode,
-    catsReact: catsReact
+    catsReact: catsReact,
+    playPack: function (kind) {
+      unlockAudio();
+      playPackSound(kind);
+    }
   };
   window.NekoPity = {
     count: function () {
