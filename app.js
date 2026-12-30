@@ -1307,13 +1307,18 @@
     var catKey = params.get("cat") || "";
     var catId = CAT_ALIASES[catKey] || "";
     var variant = parseInt(params.get("v") || "", 10);
+    var testRank = params.get("testRank") || "";
+    var testCat = CAT_ALIASES[params.get("testCat") || ""] || "";
+    var testVariant = parseInt(params.get("testV") || "", 10);
+    if (RANK_NAMES.indexOf(testRank) === -1) testRank = "";
+    if (!testVariant || testVariant < 1) testVariant = 0;
     var tenjoRaw = params.get("tenjo");
     var tenjo = tenjoRaw == null || tenjoRaw === "" ? null : parseInt(tenjoRaw, 10);
     if (RANK_NAMES.indexOf(rank) === -1) rank = "";
     if (!variant || variant < 1) variant = 0;
     if (tenjo == null || isNaN(tenjo) || tenjo < 0) tenjo = null;
     else tenjo = Math.min(tenjo, 9999);
-    return { rank: rank, catId: catId, variant: variant, tenjo: tenjo, active: Boolean(rank || catId) };
+    return { rank: rank, catId: catId, variant: variant, tenjo: tenjo, testRank: testRank, testCat: testCat, testVariant: testVariant, active: Boolean(rank || catId) };
   }
 
   function pityCount() {
@@ -1717,8 +1722,10 @@
   }
 
   function drawFortune(pity) {
-    var rank = (debug.rank && findRank(debug.rank)) || (pity ? pickPityRank() : pickWeighted(fortunes.ranks));
-    var cat = debug.catId && !pity ? findCat(debug.catId) : null;
+    var forcedRank = debug.rank || debug.testRank;
+    var rank = (forcedRank && findRank(forcedRank)) || (pity ? pickPityRank() : pickWeighted(fortunes.ranks));
+    var forcedCat = debug.catId || debug.testCat;
+    var cat = forcedCat && !pity ? findCat(forcedCat) : null;
     if (!cat) {
       var catPool = pity
         ? cats.slice()
@@ -1742,7 +1749,7 @@
     var now = new Date();
     var month = String(now.getMonth() + 1).padStart(2, "0");
     var day = String(now.getDate()).padStart(2, "0");
-    var special = specialEntry(cat, rank.name, debug.variant);
+    var special = specialEntry(cat, rank.name, debug.variant || debug.testVariant);
     var variant = 0;
     if (special) {
       specialVariants(cat, rank.name).forEach(function (entry, index) {
@@ -3132,6 +3139,11 @@
     if (dy > 16 || Math.abs(dy) < 12) draw();
   }
 
+  function syncAppHeight() {
+    var height = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    document.documentElement.style.setProperty("--app-height", Math.round(height) + "px");
+  }
+
   function start() {
     renderKittenRow();
     drawBtn.disabled = true;
@@ -3157,6 +3169,13 @@
         if (gachaLever) gachaLever.disabled = true;
         loadError.hidden = false;
       });
+  }
+
+  syncAppHeight();
+  window.addEventListener("resize", syncAppHeight);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", syncAppHeight);
+    window.visualViewport.addEventListener("scroll", syncAppHeight);
   }
 
   drawBtn.addEventListener("click", draw);

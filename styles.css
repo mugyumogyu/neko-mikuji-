@@ -2574,7 +2574,7 @@ body.is-clunk .stage {
 }
 
 .slip-glare {
-  inset: -55%;
+  inset: 0;
   opacity: 0;
   background: linear-gradient(
     115deg,
@@ -3524,6 +3524,7 @@ body {
   width: min(100%, 520px);
   height: 100vh;
   height: 100dvh;
+  height: var(--app-height, 100dvh);
   margin: 0 auto;
   padding: calc(8px + var(--safe-top)) 12px calc(8px + var(--safe-bottom));
   display: flex;
@@ -3727,6 +3728,7 @@ body {
 body.is-result .stage {
   height: 100vh;
   height: 100dvh;
+  height: var(--app-height, 100dvh);
   min-height: 0;
   padding-top: calc(6px + var(--safe-top));
   padding-bottom: calc(6px + var(--safe-bottom));
@@ -3749,10 +3751,124 @@ body.is-result .stage {
 .slip {
   flex: 1 1 auto;
   min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  padding: clamp(6px, 1.4vh, 12px) 10px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: clamp(5px, 1.1vh, 10px) 8px 6px;
   border-radius: 18px;
+}
+
+.slip-top {
+  flex: 0 0 auto;
+  padding-right: 48px;
+}
+
+.slip.is-special .special-art,
+.giver {
+  flex: 0 0 auto;
+}
+
+.slip-rank,
+.slip-theme,
+.slip-verse,
+.lucky,
+.slip-hash {
+  flex: 0 0 auto;
+}
+
+.slip-verse,
+.special-title,
+.special-title span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.slip-lines {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  align-content: start;
+}
+
+.slip-lines div {
+  display: block;
+  min-width: 0;
+  padding: 2px 5px;
+  border: 0;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.slip-lines dt,
+.slip-lines dd {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.slip-lines dt {
+  font-size: clamp(0.56rem, 1.35vh, 0.68rem);
+}
+
+.slip-lines dd {
+  font-size: clamp(0.58rem, 1.4vh, 0.72rem);
+  line-height: 1.2;
+}
+
+.lucky {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.lucky p {
+  padding: 3px 6px;
+  min-width: 0;
+}
+
+.lucky strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: clamp(0.62rem, 1.5vh, 0.78rem);
+}
+
+.slip-hash {
+  margin-top: 2px;
+  font-size: 0.58rem;
+}
+
+.special-art {
+  margin: 2px 0 0;
+}
+
+.special-photo {
+  width: min(26vw, 13vh, 108px);
+}
+
+.slip-rank,
+.slip.is-special .slip-rank {
+  margin: 0;
+  font-size: clamp(1.05rem, 3.1vh, 1.7rem);
+  letter-spacing: 0.04em;
+}
+
+.secret-badge {
+  margin: 2px auto;
+}
+
+.slip-holo,
+.slip-emboss,
+.slip-glare,
+.slip-shine,
+.slip-sparkles,
+.slip-foil {
+  max-height: 100%;
 }
 
 .slip-rank,
@@ -3779,7 +3895,7 @@ body.is-result .stage {
 }
 
 .special-photo {
-  width: min(38vw, 18vh, 148px);
+  width: min(26vw, 13vh, 108px);
 }
 
 .special-title {
@@ -3983,5 +4099,21 @@ body.is-result .stage {
   .cat-ring.is-look .home-cat,
   .cat-ring.is-cheer .home-cat {
     animation: none;
+  }
+}
+
+@media (max-height: 700px) {
+  .special-photo {
+    width: min(24vw, 12vh, 92px);
+  }
+}
+
+@media (max-height: 600px) {
+  .special-photo {
+    width: min(22vw, 11vh, 72px);
+  }
+
+  .slip-lines {
+    gap: 2px;
   }
 }

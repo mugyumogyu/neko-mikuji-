@@ -51,6 +51,7 @@ GitHub Pages では `/neko-mikuji-/` の下で動きます。画像、CSS、Java
 - `?rank=大凶&cat=chiffon&v=3`
 - `?rank=大凶&cat=mocha&v=3`
 - `?tenjo=29`
+- `?testRank=大凶&testCat=jiru&testV=3`
 
 天井は、この端末で引いた回数を数えます。30回ごとに、超大吉・極大吉・大凶シークレットのどれかが確定します。途中でレアが出ても、回数はリセットしません。`?rank=` の確認用の引きは回数に入りません。`?tenjo=29` は、その画面の表示だけを「次が天井」にします。保存はしません。
 
