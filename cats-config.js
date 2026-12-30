@@ -9,6 +9,7 @@
 
   special は、超大吉・極大吉・大凶のときの特別な絵とタイトルです。
   超大吉では chodaikichi、極大吉では gokudaikichi、大凶では daikyo を出します。
+  daikyo は1枚でも、複数のシークレットでも書けます。複数あるときは、その中から1枚が選ばれます。
 
   6匹とも、ポーズ違いの絵が3枚ずつ入っています。
   例:
@@ -43,10 +44,16 @@ window.NEKO_CATS = [
         src: "special/jiru-gokudaikichi.webp",
         title: "ジルざレインボースネーク"
       },
-      daikyo: {
-        src: "special/jiru-daikyo.webp",
-        title: "ジルバニアファミリー"
-      }
+      daikyo: [
+        {
+          src: "special/jiru-daikyo.webp",
+          title: "ジルバニアファミリー"
+        },
+        {
+          src: "special/jiru-daikyo2.webp",
+          title: "カミナリに撃たれて覚醒バチバチひつじる"
+        }
+      ]
     },
     note: "グレーがかったキジトラの子猫"
   },
@@ -67,10 +74,16 @@ window.NEKO_CATS = [
         src: "special/silva-gokudaikichi.webp",
         title: "大聖天使シルバレインボー"
       },
-      daikyo: {
-        src: "special/silva-daikyo.webp",
-        title: "無限シルバドラモン"
-      }
+      daikyo: [
+        {
+          src: "special/silva-daikyo.webp",
+          title: "無限シルバドラモン"
+        },
+        {
+          src: "special/silva-daikyo2.webp",
+          title: "覚醒羊シルバ忍者分身"
+        }
+      ]
     },
     note: "胸に銀色の毛並みがあるグレーの猫"
   },
@@ -91,10 +104,16 @@ window.NEKO_CATS = [
         src: "special/hachi-gokudaikichi.webp",
         title: "虹をお散歩ハチ"
       },
-      daikyo: {
-        src: "special/hachi-daikyo.webp",
-        title: "忠猫ハチ公"
-      }
+      daikyo: [
+        {
+          src: "special/hachi-daikyo.webp",
+          title: "忠猫ハチ公"
+        },
+        {
+          src: "special/hachi-daikyo2.webp",
+          title: "覚醒羊ハチ雪の女王"
+        }
+      ]
     },
     note: "白い鼻づらのハチワレ"
   },
@@ -115,10 +134,16 @@ window.NEKO_CATS = [
         src: "special/mash-gokudaikichi.webp",
         title: "マッシュザレインボー仮面"
       },
-      daikyo: {
-        src: "special/mash-daikyo.webp",
-        title: "ジュエルマッシュルーム"
-      }
+      daikyo: [
+        {
+          src: "special/mash-daikyo.webp",
+          title: "ジュエルマッシュルーム"
+        },
+        {
+          src: "special/mash-daikyo2.webp",
+          title: "目からビーム覚醒羊マッシュ"
+        }
+      ]
     },
     note: "がっしりした、オッドアイの白い猫"
   },
@@ -139,10 +164,16 @@ window.NEKO_CATS = [
         src: "special/chiffon-gokudaikichi.webp",
         title: "シフォンラブリーレインボーユニコーン"
       },
-      daikyo: {
-        src: "special/chiffon-daikyo.webp",
-        title: "シフォンケーキ（イチゴ）"
-      }
+      daikyo: [
+        {
+          src: "special/chiffon-daikyo.webp",
+          title: "シフォンケーキ（イチゴ）"
+        },
+        {
+          src: "special/chiffon-daikyo2.webp",
+          title: "エンドレスラブリー覚醒羊シフォン"
+        }
+      ]
     },
     note: "琥珀色の目の白い猫"
   },
@@ -163,10 +194,16 @@ window.NEKO_CATS = [
         src: "special/niji-gokudaikichi.webp",
         title: "ニジ・虹・レインボーゴロニャンver."
       },
-      daikyo: {
-        src: "special/niji-daikyo.webp",
-        title: "ブリキコタツみかんニジ"
-      }
+      daikyo: [
+        {
+          src: "special/niji-daikyo.webp",
+          title: "ブリキコタツみかんニジ"
+        },
+        {
+          src: "special/niji-daikyo2.webp",
+          title: "覚醒羊ニジ・口から波動砲ver."
+        }
+      ]
     },
     note: "灰色の模様とオッドアイの白い子猫"
   }

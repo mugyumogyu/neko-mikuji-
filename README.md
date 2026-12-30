@@ -22,13 +22,21 @@ GitHub Pages では `/neko-mikuji-/` の下で動きます。画像、CSS、Java
 
 猫の名前は `cats-config.js` の `name` だけ書き換えれば変わります。絵は `poses` の配列です。引くたびに、その中から1枚が選ばれます。ホームの一覧には先頭の絵を出します。超大吉、極大吉、大凶のときは、`special` の絵とタイトルを出します。大凶はシークレットレアです。
 
+それぞれの猫は、大凶のシークレットを複数持てます。`daikyo` を配列にすると、その中から1枚が選ばれます。2枚目の確認は `v=2` です。
+
 確認用のURL（画面には出しません）:
 
 - `?rank=極大吉&cat=niji`
 - `?rank=超大吉&cat=chiffon`
 - `?rank=大凶&cat=jiru`
+- `?rank=大凶&cat=jiru&v=2`
+- `?rank=大凶&cat=mash&v=2`
+- `?rank=大凶&cat=niji&v=2`
+- `?rank=大凶&cat=silva&v=2`
+- `?rank=大凶&cat=hachi&v=2`
+- `?rank=大凶&cat=chiffon&v=2`
 
-`cat` は `niji`、`chiffon`、`mashu`、`mash`、`kijitora`、`jiru`、`kuro`、`silva`、`hachiware`、`hachi`、または猫の名前です。`rank` は 極大吉、超大吉、大吉、中吉、吉、小吉、凶、大凶 です。
+`cat` は `niji`、`chiffon`、`mashu`、`mash`、`kijitora`、`jiru`、`kuro`、`silva`、`hachiware`、`hachi`、または猫の名前です。`rank` は 極大吉、超大吉、大吉、中吉、吉、小吉、凶、大凶 です。`v` はシークレットの番号で、`1` が1枚目、`2` が2枚目です。
 
 ## 運勢の文章
 

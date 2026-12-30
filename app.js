@@ -65,7 +65,7 @@
   var tiltX = 0;
   var tiltY = 0;
   var tiltPointerAt = 0;
-  var debug = { rank: "", catId: "", active: false };
+  var debug = { rank: "", catId: "", variant: 0, active: false };
 
   var CAT_ALIASES = {
     niji: "niji",
@@ -235,8 +235,10 @@
     var rank = params.get("rank") || "";
     var catKey = params.get("cat") || "";
     var catId = CAT_ALIASES[catKey] || "";
+    var variant = parseInt(params.get("v") || "", 10);
     if (RANK_NAMES.indexOf(rank) === -1) rank = "";
-    return { rank: rank, catId: catId, active: Boolean(rank || catId) };
+    if (!variant || variant < 1) variant = 0;
+    return { rank: rank, catId: catId, variant: variant, active: Boolean(rank || catId) };
   }
 
   function randomInt(max) {
@@ -285,7 +287,13 @@
     return [];
   }
 
-  function specialEntry(cat, rankName) {
+  function validSpecial(entry) {
+    if (!entry || typeof entry.src !== "string" || typeof entry.title !== "string") return null;
+    if (entry.src.indexOf("special/") !== 0 || entry.src.indexOf("..") !== -1) return null;
+    return entry;
+  }
+
+  function specialVariants(cat, rankName) {
     var key =
       rankName === "超大吉"
         ? "chodaikichi"
@@ -294,10 +302,17 @@
           : rankName === "大凶"
             ? "daikyo"
             : "";
-    var entry = key && cat && cat.special ? cat.special[key] : null;
-    if (!entry || typeof entry.src !== "string" || typeof entry.title !== "string") return null;
-    if (entry.src.indexOf("special/") !== 0 || entry.src.indexOf("..") !== -1) return null;
-    return entry;
+    var raw = key && cat && cat.special ? cat.special[key] : null;
+    var list = Array.isArray(raw) ? raw : raw ? [raw] : [];
+    return list.map(validSpecial).filter(Boolean);
+  }
+
+  function specialEntry(cat, rankName, variant) {
+    var list = specialVariants(cat, rankName);
+    var index = Number(variant);
+    if (!list.length) return null;
+    if (index >= 1 && index <= list.length) return list[index - 1];
+    return list[randomInt(list.length)];
   }
 
   function homePose(cat) {
@@ -459,7 +474,7 @@
     var now = new Date();
     var month = String(now.getMonth() + 1).padStart(2, "0");
     var day = String(now.getDate()).padStart(2, "0");
-    var special = specialEntry(cat, rank.name);
+    var special = specialEntry(cat, rank.name, debug.variant);
 
     return {
       rank: rank.name,
@@ -1104,9 +1119,9 @@
       cats.every(function (cat) {
         return (
           catPoses(cat).length > 0 &&
-          specialEntry(cat, "超大吉") &&
-          specialEntry(cat, "極大吉") &&
-          specialEntry(cat, "大凶")
+          specialVariants(cat, "超大吉").length > 0 &&
+          specialVariants(cat, "極大吉").length > 0 &&
+          specialVariants(cat, "大凶").length > 0
         );
       })
     );
