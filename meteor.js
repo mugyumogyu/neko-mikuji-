@@ -15,7 +15,6 @@
   var flash = document.getElementById("meteor-flash");
   var shock = document.getElementById("meteor-shock");
   var star = document.getElementById("shooting-star");
-  var alien = document.getElementById("alien-peek");
   var ufo = document.getElementById("ufo");
   var banner = document.getElementById("chance-banner");
   var timers = [];
@@ -46,26 +45,22 @@
   }
 
   function cameoRates(rank) {
-    if (rank === "極大吉") return { star: 70, alien: 50, ufo: 60 };
-    if (rank === "超大吉") return { star: 55, alien: 40, ufo: 40 };
-    if (rank === "大吉") return { star: 35, alien: 25, ufo: 12 };
-    if (rank === "中吉") return { star: 15, alien: 8, ufo: 3 };
-    if (rank === "大凶") return { star: 5, alien: 3, ufo: 20 };
-    return { star: 5, alien: 3, ufo: 1 };
+    if (rank === "極大吉") return { star: 70, ufo: 60 };
+    if (rank === "超大吉") return { star: 55, ufo: 40 };
+    if (rank === "大吉") return { star: 35, ufo: 12 };
+    if (rank === "中吉") return { star: 15, ufo: 3 };
+    if (rank === "大凶") return { star: 5, ufo: 20 };
+    return { star: 5, ufo: 1 };
   }
 
   function pickCameos(rank) {
     var rates = cameoRates(rank);
     var picked = {
       star: chance(rates.star),
-      alien: chance(rates.alien),
       ufo: chance(rates.ufo)
     };
     var top = rank === "超大吉" || rank === "極大吉";
-    if (!top && picked.star && picked.alien && picked.ufo) {
-      picked.star = false;
-      picked.alien = false;
-    }
+    if (!top && picked.star && picked.ufo) picked.star = false;
     return picked;
   }
 
@@ -74,10 +69,7 @@
     if (!api || !api.tone) return;
     if (kind === "step") api.tone("sawtooth", 220 + step * 90, 0.16, 0.12, 420 + step * 140);
     else if (kind === "star") api.tone("sine", 880, 0.28, 0.1, 1480);
-    else if (kind === "alien") {
-      api.tone("square", 320, 0.12, 0.08, 180);
-      api.tone("triangle", 540, 0.18, 0.07, 260);
-    } else if (kind === "ufo") {
+    else if (kind === "ufo") {
       api.tone("sawtooth", 180, 0.4, 0.1, 90);
       api.tone("sine", 640, 0.35, 0.08, 220);
     } else if (kind === "crash") api.tone("triangle", 140, 0.22, 0.16, 60);
@@ -139,7 +131,6 @@
 
   function hideCameos() {
     if (star) star.hidden = true;
-    if (alien) alien.hidden = true;
     if (ufo) ufo.hidden = true;
     if (banner) banner.hidden = true;
   }
@@ -153,14 +144,6 @@
       sfx("star");
       showBanner("チャンスアップ！", false);
       comments(fortune, ["流れ星☆", "チャンスアップ！", "これはチャンス"]);
-    } else if (kind === "alien" && alien) {
-      alien.hidden = false;
-      alien.classList.remove("is-peek");
-      void alien.offsetWidth;
-      alien.classList.add("is-peek");
-      sfx("alien");
-      showBanner("チャンスアップ！", false);
-      comments(fortune, ["宇宙人いた", "ワレワレハ…", "チャンスアップ！"]);
     } else if (kind === "ufo" && ufo) {
       ufo.hidden = false;
       ufo.classList.remove("is-fly");
@@ -177,6 +160,7 @@
     skipArmed = false;
     hideCameos();
     if (layer) layer.hidden = true;
+    restoreCameoLayer();
     document.body.classList.remove("is-meteor-shake", "is-meteor");
     var cb = doneFn;
     var fortune = pending;
@@ -186,6 +170,19 @@
   }
 
   var cameoPlan = null;
+  var layerHome = null;
+
+  function liftCameoLayer() {
+    if (!layer || layer.parentNode === document.body) return;
+    layerHome = layer.parentNode;
+    document.body.appendChild(layer);
+  }
+
+  function restoreCameoLayer() {
+    if (!layer || !layerHome) return;
+    layerHome.appendChild(layer);
+    layerHome = null;
+  }
 
   function maybeCameo(fortune, t, cinemaPlan) {
     if (!fortune || !cinemaPlan) return;
@@ -197,10 +194,6 @@
     if (cameoPlan.picked.star && !cameoPlan.shown.star && t > fallStart + 0.2) {
       cameoPlan.shown.star = true;
       runCameo("star", fortune);
-    }
-    if (cameoPlan.picked.alien && !cameoPlan.shown.alien && t > fallStart + 0.55) {
-      cameoPlan.shown.alien = true;
-      runCameo("alien", fortune);
     }
     if (cameoPlan.picked.ufo && !cameoPlan.shown.ufo && t > fallStart + 0.9) {
       cameoPlan.shown.ufo = true;
@@ -223,6 +216,7 @@
     cameoPlan = null;
     if (window.NekoCinema && window.NekoCinema.canPlay && window.NekoCinema.canPlay()) {
       if (layer) layer.hidden = false;
+      liftCameoLayer();
       document.body.classList.add("is-meteor");
       if (meteor) meteor.hidden = true;
       window.NekoCinema.play(fortune, function () {
@@ -287,7 +281,6 @@
     var crashAt = t + 80;
     var endAt = crashAt + 420;
     if (cameos.star) later(function () { if (playing) runCameo("star", fortune); }, Math.min(crashAt - 500, 700));
-    if (cameos.alien) later(function () { if (playing) runCameo("alien", fortune); }, Math.min(crashAt - 420, 1200));
     if (cameos.ufo) later(function () { if (playing) runCameo("ufo", fortune); }, Math.min(crashAt - 360, 1600));
 
     later(function () {
