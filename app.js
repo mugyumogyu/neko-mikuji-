@@ -29,7 +29,12 @@
   var specialName = document.getElementById("special-name");
   var secretBadge = document.getElementById("secret-badge");
   var dateEl = document.getElementById("result-date");
-  var omikujiBox = document.getElementById("omikuji-box");
+  var gachaEl = document.getElementById("gacha");
+  var gachaLever = document.getElementById("gacha-lever");
+  var gachaEgg = document.getElementById("gacha-egg");
+  var eggBtn = document.getElementById("egg-btn");
+  var soundToggle = document.getElementById("sound-toggle");
+  var sakiFlash = document.getElementById("saki-flash");
   var revealEl = document.getElementById("reveal");
   var revealBanner = document.getElementById("reveal-banner");
   var revealCanvas = document.getElementById("reveal-canvas");
@@ -57,6 +62,9 @@
   var danmakuName = "";
   var danmakuPeak = false;
   var danmakuMode = "";
+  var danmakuScene = "";
+  var danmakuCatId = "";
+  var danmakuLiveTexts = {};
   var skippedReveal = false;
   var tiltFrame = 0;
   var tiltOn = false;
@@ -66,6 +74,21 @@
   var tiltY = 0;
   var tiltPointerAt = 0;
   var debug = { rank: "", catId: "", variant: 0, active: false };
+  var soundOn = true;
+  var audioCtx = null;
+  var masterGain = null;
+  var liveNodes = [];
+  var tensionNodes = [];
+  var lastPopAt = 0;
+  var gachaPhase = "";
+  var eggOpened = false;
+  var leverStartY = 0;
+  var leverDragging = false;
+  try {
+    soundOn = window.localStorage.getItem("neko-mikuji-sound") !== "off";
+  } catch (err) {
+    soundOn = true;
+  }
 
   var CAT_ALIASES = {
     niji: "niji",
@@ -97,7 +120,6 @@
     "神引き！！！",
     "大勝利",
     "うおおおおおおおお",
-    "ﾌﾞﾗｳﾞｧｰｰｰｰｰ",
     "88888888888",
     "88888888",
     "888",
@@ -110,78 +132,148 @@
     "7777777777777",
     "777",
     "スリーセブンきた",
-    "ﾗｰﾗｰﾗｰﾗｰ",
-    "えっえっえっ",
     "天才か？",
     "強運すぎんだろ",
-    "運使い果たしたな",
-    "今年の運全部使った",
-    "幸せになれよ",
-    "にゃーん！！",
-    "にゃんてこった",
-    "ネコ様ァァァ",
-    "{name}様ありがとう！！",
-    "{name}かわいすぎんだろ",
-    "{name}一生推す",
     "スクショ不可避",
     "これは拡散案件",
-    "拝んでおこう 🙏",
-    "ありがたやありがたや",
-    "宝くじ買ってこい",
-    "今日は穴馬全部当たる",
-    "ノーカンの奴",
-    "引き強すぎて草",
-    "草生える",
-    "wwwwwwwwww",
     "うらやましい",
     "わいもあやかりたい",
-    "全信全霊で拝む",
-    "記念カキコ",
-    "歴史的瞬間",
-    "泣いた",
-    "ここすき",
-    "素晴らしい",
-    "おめでとう！！！！",
-    "祝",
-    "おめでたいにゃ",
-    "後光が見える",
-    "眠しい",
-    "目がああああ",
-    "もう一回見たい",
-    "リアルラックえぐい",
-    "伝説の始まり",
-    "牛も喜んでる🐄",
-    "尊い",
-    "猫神降臨",
-    "これは保存案件"
+    "おめでとう！！！！"
   ];
 
   var DANMAKU_GOKU = [
+    "キターーー",
+    "キタキタキター！！",
+    "きたぁぁぁぁぁぁぁ",
+    "神回",
+    "神回きた",
+    "神引き！！！",
+    "虎横…じゃなくて虹横",
+    "虹横きた",
     "虹色きたぁぁぁ",
     "レインボーきた！！",
-    "確率1.5%を引く男(女)",
+    "虹の祝福きた",
+    "画面が虹色だ",
+    "世界が虹色になった",
+    "虹の向こう側から来た",
+    "8888888",
+    "88888888",
+    "88888888888",
+    "うおおおお",
+    "うおおおおおおおお",
+    "今年勝ち確",
+    "今年の運全部使った",
+    "自慢していいぞ",
+    "これは自慢案件",
+    "竹の子も引く",
+    "竹の子まで沸いてる",
+    "確率1.5%を引いた",
     "なんかもうやばい",
     "派手すぎて笑う",
     "会場が揺れてる",
-    "世界が虹色になった",
     "サーバー落ちるぞ",
-    "虹の向こう側から来た",
-    "全人類がお前を祝福してる",
     "伝説を目撃した",
     "こんなの初めて見た",
-    "虹の祝福きた",
-    "画面が虹色だ"
+    "全人類が祝福してる",
+    "リアルラックえぐい",
+    "伝説の始まり",
+    "猫神降臨",
+    "後光が見える",
+    "目がああああ",
+    "もう一回見たい",
+    "歴史的瞬間",
+    "記念カキコ",
+    "スクショ不可避",
+    "これは保存案件",
+    "これは拡散案件",
+    "拝んでおこう",
+    "ありがたやありがたや",
+    "全信全霊で拝む",
+    "宝くじ買ってこい",
+    "今日は穴馬全部当たる",
+    "引き強すぎて草",
+    "うらやましい",
+    "わいもあやかりたい",
+    "幸せになれよ",
+    "おめでとう！！！！",
+    "祝",
+    "{name}様ありがとう！！",
+    "{name}一生推す",
+    "{name}かわいすぎんだろ",
+    "ネコ様ァァァ",
+    "にゃーん！！",
+    "尊い",
+    "ここすき",
+    "泣いた",
+    "天才か？",
+    "強運すぎんだろ",
+    "運使い果たしたな",
+    "ノーカンの奴",
+    "大勝利",
+    "スリーセブンきた",
+    "77777777",
+    "7777777777777",
+    "2222222",
+    "22222222222",
+    "にゃんにゃん222"
   ];
 
   var DANMAKU_CHO = [
+    "キターーー",
     "金きたぁぁぁ",
+    "金枠！？",
+    "金枠きた",
     "金缶確定",
     "ゴールドきたこれ",
     "まぶしい……",
+    "金色まぶしすぎ",
+    "金ピカきた",
     "金運爆上げ",
     "お財布が喜んでる",
-    "金色まぶしすぎ",
-    "金ピカきた"
+    "神引き！！！",
+    "大勝利",
+    "うおおおお",
+    "今年勝ち確",
+    "自慢していいぞ",
+    "竹の子も引く",
+    "まぶしすぎて草",
+    "金色の雨だ",
+    "これは当たりだ",
+    "今日いい日すぎる",
+    "運がいい日だ",
+    "スクショ不可避",
+    "これは保存案件",
+    "うらやましい",
+    "わいもあやかりたい",
+    "おめでとう！！！！",
+    "祝",
+    "おめでたいにゃ",
+    "にゃーん！！",
+    "{name}様ありがとう！！",
+    "{name}一生推す",
+    "ネコ様ァァァ",
+    "拝んでおこう",
+    "ありがたやありがたや",
+    "記念カキコ",
+    "歴史的瞬間",
+    "もう一回見たい",
+    "リアルラックえぐい",
+    "天才か？",
+    "強運すぎんだろ",
+    "引き強すぎて草",
+    "草生える",
+    "ここすき",
+    "素晴らしい",
+    "幸せになれよ",
+    "77777777",
+    "7777777777777",
+    "スリーセブンきた",
+    "2222222",
+    "22222222222",
+    "8888888",
+    "888",
+    "にゃんにゃん222",
+    "ｷﾀﾜｧ*ﾟヽ(ﾟ∀ﾟ)ﾉﾟ*ｧ"
   ];
 
   var DANMAKU_DAI = [
@@ -195,18 +287,203 @@
     "にゃー",
     "いい引き",
     "今日いい日",
+    "大吉は正義",
+    "これは嬉しい",
+    "にっこりした",
+    "今日の勝ち",
+    "悪くない悪くない",
+    "ちゃんと当たった",
+    "期待していい日",
+    "ご利益ありそう",
+    "猫がうなずいた",
+    "幸先いいね",
+    "この調子",
+    "また明日も引こ",
+    "ほっこりした",
+    "やさしい結果",
+    "今日は味方されてる",
+    "小さくガッツポーズ",
+    "うん、いい感じ",
+    "当たり寄りの当たり",
+    "気分あがる",
+    "ランチ豪華にしていい",
+    "帰り道スキップしていい",
+    "猫に報告したい",
+    "スクショしとこ",
+    "自慢ほどではないが嬉しい",
+    "わーい",
+    "よきよき",
+    "今日の自分えらい",
+    "運がこっち向いた",
+    "にやり",
+    "これはアリ",
+    "満足です",
+    "また明日につながる",
     "2222222",
     "22222222222",
     "222",
     "ﾆｬﾝﾆｬﾝ2222",
+    "にゃんにゃん222",
+    "77777777",
+    "888"
+  ];
+
+  var DANMAKU_MID = [
+    "ワロタ",
+    "わろた",
+    "小動物かわいい",
+    "ほのぼの",
+    "まったり",
+    "ゆるくいこ",
+    "今日はこんなもん",
+    "普通がいちばん",
+    "まあまあだね",
+    "悪くない",
+    "可もなく不可もなく",
+    "にゃーん",
+    "ねこが欠伸した",
+    "お茶でも飲も",
+    "深呼吸しよ",
+    "焦らなくていい",
+    "今日はゆっくり",
+    "小さな幸せ拾お",
+    "道草していい日",
+    "おやつ食べていい",
+    "昼寝案件",
+    "肩の力ぬいて",
+    "ぼちぼちでええ",
+    "平常運転",
+    "いつも通りでOK",
+    "穏やかで草",
+    "草",
+    "わかる",
+    "それな",
+    "うんうん",
+    "ふむふむ",
+    "猫がまばたきした",
+    "ひげが揺れた",
+    "しっぽがゆれた",
+    "今日の猫、機嫌悪くない",
+    "やさしい結果だ",
+    "明日に続こう",
+    "無理しないでね",
+    "水分とってね",
+    "あったかくしてね",
+    "帰り道気をつけて",
+    "小さくガッツ",
+    "にこっとした",
+    "まあ良し",
+    "及第点",
+    "今日はこれで十分",
+    "のんびりいこう",
+    "風が気持ちいい",
+    "雲がゆっくり",
+    "猫と目が合った",
+    "222",
     "にゃんにゃん222"
   ];
 
-  var DANMAKU_222 = ["2222222", "22222222222", "222", "ﾆｬﾝﾆｬﾝ2222", "にゃんにゃん222", "222222"];
-  var DANMAKU_777 = ["77777777", "7777777777777", "777", "スリーセブンきた", "77777"];
-  var DANMAKU_888 = ["88888888888", "88888888", "888"];
+  var DANMAKU_KYO = [
+    "どんまい",
+    "どんまい…",
+    "ちゃんちゃん",
+    "ちゃんちゃん♪",
+    "猫が慰めてくれる",
+    "猫が頭なでてくれる",
+    "まあそういう日もある",
+    "明日がある",
+    "切り替えよ",
+    "深呼吸",
+    "お茶飲も",
+    "今日は早めに休も",
+    "無理しなくていい",
+    "落ち込みすぎないで",
+    "猫が隣にいる",
+    "ひげ袋あったかい",
+    "そっと寄り添う猫",
+    "これは通過点",
+    "次がある",
+    "気にしない気にしない",
+    "笑い話にしよう",
+    "ネタにはなる",
+    "まあ草",
+    "苦笑い",
+    "あるある",
+    "そういう日",
+    "運は波",
+    "いったん休憩",
+    "甘いもの食べよ",
+    "お風呂入ろ",
+    "早く寝よ",
+    "明日の自分に任せた",
+    "猫がウインクした気がする",
+    "慰めのゴロゴロ",
+    "大丈夫、猫がいる",
+    "今日は守りでいこう",
+    "慎重にいこう",
+    "忘れ物に注意",
+    "足元見て歩こ",
+    "焦ると危ない",
+    "いったん立ち止まれ",
+    "水飲んで落ち着こ",
+    "ちゃんちゃん、また明日",
+    "どんまい、猫がいるし",
+    "慰められ待ち",
+    "トントンしてくれる",
+    "今日は静かにいこう",
+    "小さな不運は流そう"
+  ];
 
-  var DANMAKU_KYO = ["どんまい", "大凶…", "どんまい…", "大凶か…"];
+  var DANMAKU_DAIKYO = [
+    "えっ",
+    "えっえっえっ",
+    "うそだろ",
+    "うそでしょ",
+    "大凶引くの逸材",
+    "大凶きた…",
+    "大凶か…",
+    "これはまずい",
+    "画面が重い",
+    "空気が止まった",
+    "ざわ…ざわ…",
+    "嫌な予感",
+    "白い玉、渋い",
+    "さえない色だ",
+    "これはハズレか？",
+    "終わった…",
+    "今日終わった",
+    "運、置いてきた",
+    "引き弱すぎ",
+    "逆神引き",
+    "これはネタになる",
+    "ある意味レア",
+    "大凶を引く才能",
+    "逸材すぎる",
+    "逆にすごい",
+    "確率の裏側",
+    "笑えない",
+    "苦笑いしか出ない",
+    "猫も目をそらした",
+    "会場が静まり返った",
+    "コメントが止まる",
+    "沈黙",
+    "……",
+    "ま、まさか",
+    "見間違いであってくれ",
+    "もう一回引きたい",
+    "ノーカンで",
+    "これはノーカン案件",
+    "どんまい",
+    "どんまい…",
+    "ちゃんちゃん…？",
+    "まだ何かある？",
+    "このあとどうなる",
+    "ざわつく",
+    "嫌な汗",
+    "心臓に悪い",
+    "白玉、信じるか",
+    "まだ決まったわけじゃない"
+  ];
 
   var DANMAKU_SECRET = [
     "まさかのシークレット！！",
@@ -223,12 +500,696 @@
     "{name}の素顔だ",
     "これは自慢できる",
     "スクショ不可避",
-    "2222222",
-    "8888888",
     "シークレットレア！！",
     "白銀きた",
-    "パールの光だ"
+    "パールの光だ",
+    "白い光きた",
+    "化けた！！",
+    "化けすぎ",
+    "伏線回収",
+    "フラグ回収",
+    "さっきの大凶は演出",
+    "やられた",
+    "まんまと引っかかった",
+    "最高の裏切り",
+    "これは神演出",
+    "鳥肌たった",
+    "鳥肌もん",
+    "脳汁ドバドバ",
+    "先バレの意味わかった",
+    "鳴った理由これか",
+    "当たりじゃん",
+    "むしろ大当たり",
+    "シークレットは正義",
+    "白銀の祝福",
+    "パールまぶしい",
+    "これは保存案件",
+    "これは拡散案件",
+    "自慢していいぞ",
+    "今年勝ち確まである",
+    "うおおおお",
+    "キターーー",
+    "神回",
+    "歴史的瞬間",
+    "記念カキコ",
+    "もう一回見たい",
+    "泣いた",
+    "尊い",
+    "{name}の本気だ",
+    "{name}覚醒した",
+    "猫神のいたずら",
+    "大凶最高",
+    "大凶ありがとう",
+    "2222222",
+    "22222222222",
+    "8888888",
+    "88888888",
+    "77777777",
+    "にゃんにゃん222"
   ];
+
+  var DANMAKU_SAKI = [
+    "鳴ったぁ！！",
+    "鳴った！！",
+    "先バレきた",
+    "先バレきたぁぁ",
+    "脳汁ドバドバ",
+    "脳汁が止まらない",
+    "キターーー",
+    "この音は！？",
+    "確定演出か？",
+    "激熱",
+    "激アツ",
+    "熱い熱い",
+    "鳥肌たった",
+    "手が震える",
+    "心臓バクバク",
+    "くるぞくるぞ",
+    "何か来る",
+    "これは来る",
+    "期待していい",
+    "音が違う",
+    "いつもと違う",
+    "特別な音だ",
+    "キィンってきた",
+    "甲高い音きた",
+    "画面が光った",
+    "フラッシュきた",
+    "振動した",
+    "スマホが震えた",
+    "うおおおお",
+    "やばい",
+    "やばいやばい",
+    "落ち着け自分",
+    "落ち着けない",
+    "神回の予感",
+    "虹の予感",
+    "金の予感",
+    "シークレットの予感",
+    "8888888",
+    "77777777",
+    "2222222",
+    "にゃんにゃん222",
+    "スクショ準備"
+  ];
+
+  var DANMAKU_EGG = {
+    "極大吉": [
+      "虹きたぁぁ",
+      "虹きた！！",
+      "虹色の玉だ",
+      "レインボー玉",
+      "これは虹だ",
+      "虹確定演出？",
+      "玉が虹色",
+      "まぶしすぎる玉",
+      "虹のカプセル",
+      "キターーー",
+      "神回の玉",
+      "今年勝ち確の玉",
+      "うおおおお",
+      "やばい玉きた",
+      "伝説の玉",
+      "スクショ不可避",
+      "手が震える",
+      "割れ割れ",
+      "早く割って",
+      "拝んでから割る",
+      "8888888",
+      "77777777",
+      "2222222",
+      "にゃんにゃん222",
+      "虹横の玉",
+      "派手すぎ",
+      "画面が虹",
+      "これは自慢できる玉",
+      "虹のカプセルきた",
+      "玉が七色",
+      "伝説を引く玉",
+      "こんな玉初めて",
+      "会場が沸いた",
+      "虹玉、割るしかない",
+      "今日の主役の玉",
+      "虹きた、間違いない",
+      "まぶしくて目がやられる",
+      "記念に残す玉",
+      "これは神回の入口",
+      "竹の子も見てる玉"
+    ],
+    "超大吉": [
+      "金枠！？",
+      "金の玉きた",
+      "金色の玉だ",
+      "ゴールドカプセル",
+      "まぶしい玉",
+      "金ピカの玉",
+      "これは金だ",
+      "金確定？",
+      "キターーー",
+      "うおおおお",
+      "今年勝ち確かも",
+      "自慢できる玉",
+      "割れ割れ",
+      "早く割って",
+      "拝んでから割る",
+      "77777777",
+      "2222222",
+      "8888888",
+      "にゃんにゃん222",
+      "金色まぶしすぎ",
+      "お財布が反応した",
+      "金運の玉",
+      "これは当たり玉",
+      "手が伸びる",
+      "神引きの予感",
+      "スクショ準備",
+      "金の光",
+      "まぶしっ",
+      "金のカプセルきた",
+      "玉が金色",
+      "これは金枠の玉",
+      "まぶしくて草",
+      "金運が先に来た",
+      "今日の金玉",
+      "金色の当たり玉",
+      "お財布が震えた",
+      "金玉、割るしかない",
+      "まぶしいけど見る",
+      "金の予感が当たった",
+      "これは保存したい玉"
+    ],
+    "大吉": [
+      "紫きた",
+      "紫の玉だ",
+      "紫カプセル",
+      "いい色の玉",
+      "これは期待",
+      "紫は当たり寄り",
+      "やるやんの色",
+      "割れ割れ",
+      "早く割って",
+      "いい引きの予感",
+      "今日いい日かも",
+      "にゃー",
+      "2222222",
+      "222",
+      "にゃんにゃん222",
+      "紫、好き",
+      "上品な玉",
+      "期待していい色",
+      "悪くない玉",
+      "わくわく",
+      "ちょっと熱い",
+      "これはアリ",
+      "おめでとうの予感",
+      "大吉の色か？",
+      "紫きたこれ",
+      "いい感じの玉",
+      "手が伸びる",
+      "わーい",
+      "紫のカプセルきた",
+      "玉が紫",
+      "大吉っぽい色",
+      "期待して割ろ",
+      "紫玉、いいね",
+      "今日は紫の日",
+      "上品に割ろ",
+      "紫きた、悪くない",
+      "わくわくが止まらない",
+      "これは嬉しい色",
+      "紫の当たり寄り",
+      "にっこりできる玉"
+    ],
+    "中吉": [
+      "赤きた",
+      "赤い玉だ",
+      "赤カプセル",
+      "元気な色",
+      "まあまあ熱い",
+      "中吉の色か？",
+      "割れ割れ",
+      "早く割って",
+      "悪くない色",
+      "ほどほどに期待",
+      "にゃーん",
+      "赤でも落ち着ける",
+      "赤いから安心",
+      "普通にいい色",
+      "今日はこれで十分かも",
+      "ぼちぼち",
+      "穏やかに割ろ",
+      "赤、好き",
+      "元気もらえそう",
+      "いい感じ",
+      "うん、悪くない",
+      "期待しすぎない",
+      "でもちょっと嬉しい",
+      "赤玉きた",
+      "ほっこり色",
+      "今日の色は赤",
+      "小さくガッツ",
+      "よし割ろう",
+      "赤のカプセルきた",
+      "玉が赤",
+      "中吉っぽい色",
+      "元気な玉",
+      "赤玉、悪くない",
+      "今日は赤の日",
+      "ほどよく期待",
+      "赤いから前向き",
+      "赤きた、よし",
+      "穏やかに期待",
+      "これは普通に嬉しい",
+      "赤玉を割ろう"
+    ],
+    "吉": [
+      "緑きた",
+      "緑の玉だ",
+      "緑カプセル",
+      "落ち着いた色",
+      "吉の色か？",
+      "穏やかな玉",
+      "割れ割れ",
+      "早く割って",
+      "悪くない",
+      "普通がいちばん",
+      "にゃーん",
+      "緑、好き",
+      "安心する色",
+      "まったり玉",
+      "今日はこんなもんかも",
+      "ぼちぼち",
+      "深呼吸して割ろ",
+      "やさしい色",
+      "ほのぼの玉",
+      "小動物かわいい色",
+      "緑でひと安心",
+      "まあ良し",
+      "及第点の色",
+      "のんびり割ろ",
+      "緑玉きた",
+      "今日の色は緑",
+      "うんうん",
+      "よし割ろう",
+      "緑のカプセルきた",
+      "玉が緑",
+      "吉っぽい色",
+      "落ち着いて割ろ",
+      "緑玉、悪くない",
+      "今日は緑の日",
+      "まったり期待",
+      "緑きた、よし",
+      "安心できる玉",
+      "ゆっくり割ろう",
+      "緑は穏やか",
+      "今日の緑玉"
+    ],
+    "小吉": [
+      "黄色きた",
+      "黄色い玉だ",
+      "黄カプセル",
+      "小さな当たり色",
+      "小吉の色か？",
+      "ひかえめな玉",
+      "割れ割れ",
+      "早く割って",
+      "小さく嬉しい",
+      "おやつ色",
+      "にゃーん",
+      "黄色、好き",
+      "やさしい黄色",
+      "まったり玉",
+      "今日はゆっくり",
+      "ぼちぼち",
+      "お茶してから割ろ",
+      "ほのぼの玉",
+      "小動物かわいい",
+      "ワロタ",
+      "まあ良し",
+      "小さな幸せ色",
+      "のんびり割ろ",
+      "黄玉きた",
+      "今日の色は黄色",
+      "ふむふむ",
+      "よし割ろう",
+      "控えめに期待",
+      "黄のカプセルきた",
+      "玉が黄色",
+      "小吉っぽい色",
+      "小さく期待",
+      "黄玉、悪くない",
+      "今日は黄色の日",
+      "おやつ前に割ろ",
+      "黄色きた、よし",
+      "ひかえめに嬉しい",
+      "ゆっくり割ろう",
+      "黄色は優しい",
+      "今日の黄玉"
+    ],
+    "凶": [
+      "青か…",
+      "青い玉だ",
+      "青カプセル",
+      "ちょっと渋い",
+      "凶の色か？",
+      "冷静な色",
+      "割れ割れ…？",
+      "割っていいのか",
+      "どんまいの予感",
+      "ちゃんちゃんの予感",
+      "にゃーん…",
+      "青、落ち着こ",
+      "深呼吸",
+      "まあそういう日",
+      "明日がある色",
+      "慎重に割ろ",
+      "猫が慰めてくれそう",
+      "苦笑いの玉",
+      "あるあるの色",
+      "いったん落ち着こ",
+      "青玉きた",
+      "今日の色は青",
+      "ふむ…",
+      "気にしない気にしない",
+      "お茶飲んでから割ろ",
+      "足元注意の色",
+      "守りでいこう",
+      "よし、受け止める",
+      "青のカプセルきた",
+      "玉が青",
+      "凶っぽい色",
+      "落ち着いて割ろ",
+      "青玉、受け止める",
+      "今日は青の日",
+      "深呼吸して割ろ",
+      "青きた、まあね",
+      "慎重に割ろう",
+      "青は冷静",
+      "今日の青玉",
+      "どんまいの準備"
+    ],
+    "大凶": [
+      "白か…",
+      "白い玉だ",
+      "灰色っぽい",
+      "さえない玉",
+      "渋い色",
+      "大凶の色か？",
+      "えっ",
+      "うそだろ",
+      "これはまずい色",
+      "空気が重い",
+      "ざわ…",
+      "嫌な予感",
+      "割っていいのか",
+      "まだ決まったわけじゃない",
+      "白玉、信じるか",
+      "猫も黙った",
+      "会場が静か",
+      "苦笑い",
+      "ある意味レアな色",
+      "大凶引くの逸材か",
+      "ノーカン希望",
+      "見間違いであってくれ",
+      "白玉きた",
+      "今日の色は白",
+      "……",
+      "このあとどうなる",
+      "まだ何かある？",
+      "どきどきする",
+      "白のカプセルきた",
+      "玉が白い",
+      "大凶っぽい色",
+      "ざわつきながら割ろ",
+      "白玉、まだ信じる",
+      "今日は白の日",
+      "えっ、白玉",
+      "さえないけど割る",
+      "白きた、まさか",
+      "この白、怪しい",
+      "今日の白玉",
+      "まだ終わってないかも"
+    ]
+  };
+
+  var DANMAKU_CAT = {
+    kijitora: [
+      "ジルきた",
+      "ジルだ",
+      "グレーの子猫ジル",
+      "ジルかわいすぎ",
+      "ジルのひげ",
+      "ジルがこっち見た",
+      "ジルの肉球",
+      "子猫ジル尊い",
+      "ジルに会えた",
+      "ジル今日も小さい",
+      "ジルのしっぽ",
+      "ジルがまばたきした",
+      "ジル推せる",
+      "ジル一生推す",
+      "ジル様",
+      "ジルきたぁぁ",
+      "グレーのもふ",
+      "ジルの耳ぴこ",
+      "ジルがすり寄った",
+      "ジル今日の担当",
+      "ジルに決めた",
+      "ジルの目がきれい",
+      "ジル、がんばれ",
+      "ジルありがとう",
+      "ジルのあくび",
+      "ジルが伸びした",
+      "ジルの足音",
+      "ジルと目が合った",
+      "ジル、今日もかわいい",
+      "ジルの小さな手",
+      "ジルが箱座り",
+      "ジルのお腹",
+      "ジル、こっちおいで",
+      "ジルの寝癖",
+      "ジルが首をかしげた",
+      "ジル、今日もよろしく",
+      "ジルのくしゃみ",
+      "ジルがしっぽ巻いた",
+      "ジル、待ってた",
+      "ジルのにゃー"
+    ],
+    kuro: [
+      "シルバきた",
+      "シルバだ",
+      "シルバの銀の胸毛",
+      "シルバの背中の羽",
+      "シルバに羽がある",
+      "シルバの翼",
+      "シルバかわいすぎ",
+      "シルバ推せる",
+      "シルバ一生推す",
+      "シルバ様",
+      "シルバきたぁぁ",
+      "シルバの銀色",
+      "シルバがこっち見た",
+      "シルバの肉球",
+      "シルバ今日の担当",
+      "シルバに決めた",
+      "シルバの目がきれい",
+      "シルバ、がんばれ",
+      "シルバありがとう",
+      "シルバのひげ",
+      "シルバがまばたきした",
+      "シルバのしっぽ",
+      "シルバが羽をたたんだ",
+      "シルバの羽、見えた",
+      "シルバ尊い",
+      "シルバに会えた",
+      "シルバの胸、銀色",
+      "シルバがすり寄った",
+      "シルバ、今日もかわいい",
+      "シルバの小さな手",
+      "シルバが箱座り",
+      "シルバのお腹",
+      "シルバ、こっちおいで",
+      "シルバが首をかしげた",
+      "シルバ、今日もよろしく",
+      "シルバのあくび",
+      "シルバが伸びした",
+      "シルバと目が合った",
+      "シルバ、待ってた",
+      "シルバのにゃー"
+    ],
+    hachiware: [
+      "ハチきた",
+      "ハチだ",
+      "ハチのタキシード",
+      "ハチワレのハチ",
+      "ハチかわいすぎ",
+      "ハチ推せる",
+      "ハチ一生推す",
+      "ハチ様",
+      "ハチきたぁぁ",
+      "ハチの白い胸",
+      "ハチがこっち見た",
+      "ハチの肉球",
+      "ハチ今日の担当",
+      "ハチに決めた",
+      "ハチの目がきれい",
+      "ハチ、がんばれ",
+      "ハチありがとう",
+      "ハチのひげ",
+      "ハチがまばたきした",
+      "ハチのしっぽ",
+      "ハチ尊い",
+      "ハチに会えた",
+      "ハチの八割れ模様",
+      "ハチがすり寄った",
+      "ハチ、今日もかわいい",
+      "ハチの小さな手",
+      "ハチが箱座り",
+      "ハチのお腹",
+      "ハチ、こっちおいで",
+      "ハチが首をかしげた",
+      "ハチ、今日もよろしく",
+      "ハチのあくび",
+      "ハチが伸びした",
+      "ハチと目が合った",
+      "ハチ、待ってた",
+      "ハチのにゃー",
+      "タキシードハチ",
+      "ハチの正装",
+      "ハチ、きちんとしてる",
+      "ハチの白いお顔"
+    ],
+    mashu: [
+      "マッシュきた",
+      "マッシュだ",
+      "ワイルドマッシュ",
+      "マッシュがっしり",
+      "マッシュの白い毛",
+      "マッシュかわいすぎ",
+      "マッシュ推せる",
+      "マッシュ一生推す",
+      "マッシュ様",
+      "マッシュきたぁぁ",
+      "マッシュがこっち見た",
+      "マッシュの肉球",
+      "マッシュ今日の担当",
+      "マッシュに決めた",
+      "マッシュの目がきれい",
+      "マッシュ、がんばれ",
+      "マッシュありがとう",
+      "マッシュのひげ",
+      "マッシュがまばたきした",
+      "マッシュのしっぽ",
+      "マッシュ尊い",
+      "マッシュに会えた",
+      "マッシュ、たくましい",
+      "マッシュがすり寄った",
+      "マッシュ、今日もかわいい",
+      "マッシュの大きな手",
+      "マッシュが箱座り",
+      "マッシュのお腹",
+      "マッシュ、こっちおいで",
+      "マッシュが首をかしげた",
+      "マッシュ、今日もよろしく",
+      "マッシュのあくび",
+      "マッシュが伸びした",
+      "マッシュと目が合った",
+      "マッシュ、待ってた",
+      "マッシュのにゃー",
+      "白いワイルド",
+      "マッシュの迫力",
+      "マッシュ、頼れる",
+      "マッシュのふみふみ"
+    ],
+    chiffon: [
+      "シフォンきた",
+      "シフォンだ",
+      "白い女の子シフォン",
+      "シフォンの白い毛",
+      "シフォンの琥珀の目",
+      "シフォンかわいすぎ",
+      "シフォン推せる",
+      "シフォン一生推す",
+      "シフォン様",
+      "シフォンきたぁぁ",
+      "シフォンがこっち見た",
+      "シフォンの肉球",
+      "シフォン今日の担当",
+      "シフォンに決めた",
+      "シフォンの目がきれい",
+      "シフォン、がんばれ",
+      "シフォンありがとう",
+      "シフォンのひげ",
+      "シフォンがまばたきした",
+      "シフォンのしっぽ",
+      "シフォン尊い",
+      "シフォンに会えた",
+      "真っ白シフォン",
+      "シフォンがすり寄った",
+      "シフォン、今日もかわいい",
+      "シフォンの小さな手",
+      "シフォンが箱座り",
+      "シフォンのお腹",
+      "シフォン、こっちおいで",
+      "シフォンが首をかしげた",
+      "シフォン、今日もよろしく",
+      "シフォンのあくび",
+      "シフォンが伸びした",
+      "シフォンと目が合った",
+      "シフォン、待ってた",
+      "シフォンのにゃー",
+      "白いシフォン",
+      "シフォンのお嬢様感",
+      "シフォン、ふわふわ",
+      "シフォンのまつげ"
+    ],
+    niji: [
+      "ニジきた",
+      "ニジだ",
+      "オッドアイのニジ",
+      "ニジの左右の目",
+      "ニジの子猫感",
+      "ニジかわいすぎ",
+      "ニジ推せる",
+      "ニジ一生推す",
+      "ニジ様",
+      "ニジきたぁぁ",
+      "ニジがこっち見た",
+      "ニジの肉球",
+      "ニジ今日の担当",
+      "ニジに決めた",
+      "ニジの目がきれい",
+      "ニジ、がんばれ",
+      "ニジありがとう",
+      "ニジのひげ",
+      "ニジがまばたきした",
+      "ニジのしっぽ",
+      "ニジ尊い",
+      "ニジに会えた",
+      "白い子猫ニジ",
+      "ニジがすり寄った",
+      "ニジ、今日もかわいい",
+      "ニジの小さな手",
+      "ニジが箱座り",
+      "ニジのお腹",
+      "ニジ、こっちおいで",
+      "ニジが首をかしげた",
+      "ニジ、今日もよろしく",
+      "ニジのあくび",
+      "ニジが伸びした",
+      "ニジと目が合った",
+      "ニジ、待ってた",
+      "ニジのにゃー",
+      "ニジのオッドアイ",
+      "ニジ、ちょっと不思議",
+      "ニジの目、左右で違う",
+      "ニジ、まだ小さい"
+    ]
+  };
+
+  var DANMAKU_222 = ["2222222", "22222222222", "222", "ﾆｬﾝﾆｬﾝ2222", "にゃんにゃん222", "222222"];
+  var DANMAKU_777 = ["77777777", "7777777777777", "777", "スリーセブンきた", "77777"];
+  var DANMAKU_888 = ["88888888888", "88888888", "888", "8888888"];
 
   function readDebug() {
     var params = new URLSearchParams(window.location.search);
@@ -391,9 +1352,10 @@
     drawBtn.disabled = on || !ready;
     againBtn.disabled = on || !ready;
     document.body.classList.toggle("is-drawing", on);
-    if (!on) drawHint.textContent = "今日の運勢を引いてみましょう";
-    else if (!document.body.classList.contains("is-reveal")) {
-      drawHint.textContent = "ねこがおみくじをふっています…";
+    if (gachaLever) gachaLever.disabled = on || !ready;
+    if (!on) drawHint.textContent = "手を下ろしてね！";
+    else if (!document.body.classList.contains("is-reveal") && gachaPhase !== "egg" && gachaPhase !== "crack") {
+      drawHint.textContent = "手が動いています…";
     }
   }
 
@@ -403,7 +1365,10 @@
 
   function renderFortune(fortune) {
     slip.setAttribute("data-theme", fortune.theme);
-    slip.classList.remove("is-gacha-gold", "is-gacha-rainbow", "is-gacha-purple", "is-gacha-secret", "is-special");
+    slip.classList.remove("is-gacha-gold", "is-gacha-rainbow", "is-gacha-purple", "is-gacha-secret", "is-special", "is-holo");
+    if (fortune.theme === "gold" || fortune.theme === "rainbow" || fortune.theme === "purple" || fortune.theme === "secret") {
+      slip.classList.add("is-holo");
+    }
     if (fortune.theme === "gold") slip.classList.add("is-gacha-gold");
     if (fortune.theme === "rainbow") slip.classList.add("is-gacha-rainbow");
     if (fortune.theme === "purple") slip.classList.add("is-gacha-purple");
@@ -665,30 +1630,50 @@
     cardFrame = window.requestAnimationFrame(tick);
   }
 
+  function danmakuPool() {
+    var catPool = DANMAKU_CAT[danmakuCatId] || [];
+    var pool;
+    if (danmakuScene === "saki") pool = DANMAKU_SAKI;
+    else if (danmakuScene === "egg") pool = DANMAKU_EGG[danmakuRank] || DANMAKU_MID;
+    else if (danmakuRank === "極大吉") pool = DANMAKU_GOKU;
+    else if (danmakuRank === "超大吉") pool = DANMAKU_CHO;
+    else if (danmakuRank === "大吉") pool = DANMAKU_DAI;
+    else if (danmakuRank === "中吉" || danmakuRank === "吉" || danmakuRank === "小吉") pool = DANMAKU_MID;
+    else if (danmakuRank === "凶") pool = DANMAKU_KYO;
+    else if (danmakuRank === "大凶") pool = danmakuMode === "secret" ? DANMAKU_SECRET : DANMAKU_DAIKYO;
+    else pool = [];
+    return catPool.length ? pool.concat(catPool) : pool;
+  }
+
   function pickDanmakuText(pool) {
     var roll = randomInt(100);
     var rare = danmakuRank === "極大吉" || danmakuRank === "超大吉";
     var secret = danmakuRank === "大凶" && danmakuMode === "secret";
-    if (rare && roll < 14) return DANMAKU_777[randomInt(DANMAKU_777.length)];
-    if ((rare || secret || danmakuRank === "大吉") && roll < 28) return DANMAKU_222[randomInt(DANMAKU_222.length)];
-    if ((rare || secret) && roll < 40) return DANMAKU_888[randomInt(DANMAKU_888.length)];
-    return pool[randomInt(pool.length)];
+    var hype = danmakuScene === "saki" || danmakuScene === "egg" && (rare || danmakuRank === "大凶");
+    var choice = "";
+    var attempt;
+    if ((rare || hype) && roll < 16) choice = DANMAKU_777[randomInt(DANMAKU_777.length)];
+    else if ((rare || secret || hype || danmakuRank === "大吉") && roll < 32) choice = DANMAKU_222[randomInt(DANMAKU_222.length)];
+    else if ((rare || secret || danmakuScene === "saki") && roll < 44) choice = DANMAKU_888[randomInt(DANMAKU_888.length)];
+    else if (danmakuCatId && DANMAKU_CAT[danmakuCatId] && roll < 58) {
+      choice = DANMAKU_CAT[danmakuCatId][randomInt(DANMAKU_CAT[danmakuCatId].length)];
+    } else choice = pool[randomInt(pool.length)];
+    for (attempt = 0; attempt < 8 && danmakuLiveTexts[choice]; attempt += 1) {
+      choice = pool[randomInt(pool.length)];
+    }
+    return choice;
   }
 
-  function danmakuPool(rank) {
-    if (rank === "極大吉") return DANMAKU_RARE.concat(DANMAKU_GOKU);
-    if (rank === "超大吉") return DANMAKU_RARE.concat(DANMAKU_CHO);
-    if (rank === "大吉") return DANMAKU_DAI;
-    if (rank === "大凶") return danmakuMode === "secret" ? DANMAKU_SECRET : DANMAKU_KYO;
-    return [];
-  }
-
-  function danmakuCap(rank) {
+  function danmakuCap() {
     var narrow = window.innerWidth < 420;
-    if (rank === "極大吉") return narrow ? 40 : 52;
-    if (rank === "超大吉") return narrow ? 16 : 22;
-    if (rank === "大吉") return 8;
-    if (rank === "大凶") return danmakuMode === "secret" ? (narrow ? 16 : 22) : 3;
+    if (danmakuScene === "saki") return narrow ? 14 : 18;
+    if (danmakuScene === "egg") return narrow ? 10 : 14;
+    if (danmakuRank === "極大吉") return narrow ? 40 : 52;
+    if (danmakuRank === "超大吉") return narrow ? 16 : 22;
+    if (danmakuRank === "大吉") return 10;
+    if (danmakuRank === "大凶") return danmakuMode === "secret" ? (narrow ? 16 : 22) : 8;
+    if (danmakuRank === "凶") return 8;
+    if (danmakuRank === "中吉" || danmakuRank === "吉" || danmakuRank === "小吉") return 7;
     return 0;
   }
 
@@ -700,50 +1685,65 @@
     danmakuPeak = false;
     danmakuMode = "";
     danmakuRank = "";
+    danmakuScene = "";
+    danmakuCatId = "";
+    danmakuLiveTexts = {};
     if (danmakuEl) danmakuEl.replaceChildren();
   }
 
   function spawnDanmaku() {
     if (!danmakuEl || reduceMotion || !danmakuRank) return;
-    var pool = danmakuPool(danmakuRank);
+    var pool = danmakuPool();
     if (!pool.length) return;
-    var cap = danmakuCap(danmakuRank);
+    var cap = danmakuCap();
     if (danmakuLive >= cap) return;
     var text = pickDanmakuText(pool).replace("{name}", danmakuName);
+    if (!text || danmakuLiveTexts[text]) return;
     var item = document.createElement("span");
-    var big =
-      danmakuRank === "極大吉"
-        ? randomInt(7) === 0
-        : (danmakuRank === "超大吉" || (danmakuRank === "大凶" && danmakuMode === "secret")) && randomInt(9) === 0;
-    var lanes = big ? 1 : danmakuRank === "極大吉" ? 11 : danmakuRank === "超大吉" || danmakuMode === "secret" ? 8 : 5;
+    var hype = danmakuRank === "極大吉" || danmakuScene === "saki" || (danmakuRank === "大凶" && danmakuMode === "secret");
+    var big = hype ? randomInt(6) === 0 : randomInt(11) === 0;
+    var lanes = big ? 1 : hype ? 10 : danmakuRank === "超大吉" ? 8 : 6;
     var lane = big ? 0 : randomInt(lanes);
-    var top = big ? 38 + randomInt(16) : 6 + lane * (78 / lanes) + randomInt(4);
-    var duration = big ? 3.8 + Math.random() * 0.8 : 2.5 + Math.random() * 1.1;
-    var size = big ? 1.55 + Math.random() * 0.45 : 0.82 + Math.random() * 0.42;
+    var top = big ? 36 + randomInt(18) : 6 + lane * (78 / lanes) + randomInt(4);
+    var duration = big ? 3.6 + Math.random() * 1.1 : 2.2 + Math.random() * 1.8;
+    var size = big ? 1.45 + Math.random() * 0.55 : 0.78 + Math.random() * 0.5;
     item.className = "danmaku-item";
     if (danmakuRank === "超大吉" && randomInt(3) === 0) item.classList.add("is-gold");
     if (danmakuRank === "極大吉" && randomInt(3) !== 0) item.classList.add("is-rainbow");
     if (danmakuRank === "大凶" && danmakuMode === "secret" && randomInt(3) !== 0) item.classList.add("is-silver");
-    if (danmakuRank === "大凶" && danmakuMode !== "secret") item.classList.add("is-gloom");
+    if ((danmakuRank === "大凶" && danmakuMode !== "secret") || danmakuRank === "凶") item.classList.add("is-gloom");
+    if (danmakuScene === "egg" && danmakuRank === "大吉") item.classList.add("is-purple");
+    if (danmakuScene === "egg" && danmakuRank === "中吉") item.classList.add("is-red");
+    if (danmakuScene === "egg" && danmakuRank === "吉") item.classList.add("is-green");
+    if (danmakuScene === "egg" && danmakuRank === "小吉") item.classList.add("is-yellow");
+    if (danmakuScene === "egg" && danmakuRank === "凶") item.classList.add("is-blue");
+    if (danmakuScene === "saki" && randomInt(2) === 0) item.classList.add("is-pink");
     if (big) item.classList.add("is-big");
     item.textContent = text;
     item.style.top = top + "%";
     item.style.fontSize = size + "rem";
     item.style.animationDuration = duration + "s";
+    danmakuLiveTexts[text] = (danmakuLiveTexts[text] || 0) + 1;
     item.addEventListener("animationend", function () {
       if (item.parentNode) item.parentNode.removeChild(item);
       danmakuLive = Math.max(0, danmakuLive - 1);
+      danmakuLiveTexts[text] = Math.max(0, (danmakuLiveTexts[text] || 1) - 1);
+      if (!danmakuLiveTexts[text]) delete danmakuLiveTexts[text];
     });
     danmakuEl.appendChild(item);
     danmakuLive += 1;
+    playDanmakuPop();
   }
 
   function danmakuDelay() {
+    if (danmakuScene === "saki") return 70;
+    if (danmakuScene === "egg") return 140;
     if (danmakuRank === "極大吉") return danmakuPeak ? 36 : 120;
     if (danmakuRank === "超大吉") return 95;
-    if (danmakuRank === "大凶") return danmakuMode === "secret" ? 95 : 380;
-    if (danmakuRank === "大吉") return 320;
-    return 420;
+    if (danmakuRank === "大凶") return danmakuMode === "secret" ? 95 : 220;
+    if (danmakuRank === "大吉") return 260;
+    if (danmakuRank === "凶") return 340;
+    return 380;
   }
 
   function pumpDanmaku() {
@@ -752,21 +1752,31 @@
       danmakuRank = "";
       return;
     }
-    var burst = danmakuRank === "極大吉" && danmakuPeak ? 4 : 1;
+    var burst = danmakuRank === "極大吉" && danmakuPeak && danmakuScene === "result" ? 4 : danmakuScene === "saki" ? 2 : 1;
     var i;
     for (i = 0; i < burst; i += 1) spawnDanmaku();
     danmakuTimer = window.setTimeout(pumpDanmaku, danmakuDelay());
   }
 
-  function startDanmaku(fortune, holdMs) {
+  function startDanmaku(fortune, holdMs, scene, mode) {
     clearDanmaku();
-    if (reduceMotion || !danmakuPool(fortune.rank).length) return;
     danmakuRank = fortune.rank;
     danmakuName = fortune.cat.name;
+    danmakuCatId = fortune.cat.id;
+    danmakuScene = scene || "result";
     danmakuPeak = fortune.rank !== "極大吉";
-    danmakuMode = fortune.rank === "大凶" ? "gloom" : "";
+    danmakuMode = mode || (fortune.rank === "大凶" && danmakuScene === "result" ? "gloom" : "");
+    if (reduceMotion || !danmakuPool().length) {
+      danmakuRank = "";
+      return;
+    }
     danmakuStopAt = Date.now() + holdMs;
     pumpDanmaku();
+  }
+
+  function burstSakibareComments() {
+    if (!pendingFortune || reduceMotion) return;
+    startDanmaku(pendingFortune, 1500, "saki");
   }
 
   function stopTilt() {
@@ -778,6 +1788,10 @@
     tiltTargetX = 0;
     tiltTargetY = 0;
     if (slipTilt) slipTilt.style.transform = "";
+    if (slip) {
+      slip.style.setProperty("--shine-x", "50%");
+      slip.style.setProperty("--shine-y", "38%");
+    }
   }
 
   function tickTilt(now) {
@@ -791,6 +1805,10 @@
     tiltY += (tiltTargetY - tiltY) * 0.12;
     slipTilt.style.transform =
       "rotateX(" + tiltX.toFixed(2) + "deg) rotateY(" + tiltY.toFixed(2) + "deg)";
+    if (slip) {
+      slip.style.setProperty("--shine-x", (50 + tiltY * 3.1).toFixed(1) + "%");
+      slip.style.setProperty("--shine-y", (40 - tiltX * 3.2).toFixed(1) + "%");
+    }
     tiltFrame = window.requestAnimationFrame(tickTilt);
   }
 
@@ -865,13 +1883,13 @@
     document.body.classList.toggle("is-special-result", Boolean(fortune.special));
     document.body.setAttribute("data-theme", fortune.theme);
     shareStatus.textContent = "";
+    if (slip.classList.contains("is-holo")) startTilt();
+    else stopTilt();
     if (fortune.special) {
-      startTilt();
       startCardBits(fortune.theme === "rainbow" ? "rainbow" : fortune.theme === "secret" ? "secret" : "gold");
       if (danmakuRank === "極大吉") danmakuPeak = false;
       danmakuStopAt = Date.now() + (fortune.rank === "極大吉" ? 4200 : fortune.rank === "大凶" ? 3200 : 2800);
     } else {
-      stopTilt();
       stopCardBits();
     }
     againBtn.focus({ preventScroll: true });
@@ -887,6 +1905,7 @@
     shareStatus.textContent = "";
     stopTilt();
     stopCardBits();
+    resetGacha();
   }
 
   function finishReveal() {
@@ -897,8 +1916,12 @@
     clearDanmaku();
     showResult(fortune);
     if (!skipped && fortune) {
-      startDanmaku(fortune, fortune.rank === "極大吉" ? 1600 : fortune.rank === "超大吉" || fortune.rank === "大凶" ? 1200 : 900);
-      if (fortune.rank === "大凶") danmakuMode = "secret";
+      startDanmaku(
+        fortune,
+        fortune.rank === "極大吉" ? 1600 : fortune.rank === "超大吉" || fortune.rank === "大凶" ? 1200 : 900,
+        "result",
+        fortune.rank === "大凶" ? "secret" : ""
+      );
       if (fortune.rank === "極大吉") danmakuPeak = false;
       later(clearDanmaku, fortune.rank === "極大吉" ? 4200 : fortune.rank === "大凶" ? 3600 : 3400);
     }
@@ -913,6 +1936,7 @@
 
   function playReveal(fortune) {
     pendingFortune = fortune;
+    hideEgg();
     armSkip();
     startDanmaku(fortune, 8000);
     if (reduceMotion) {
@@ -924,6 +1948,7 @@
       document.body.classList.add("is-reveal", "reveal-gold", "is-dim", "is-hard-shake");
       revealEl.hidden = false;
       drawHint.textContent = "金の光が集まっています…";
+      playFanfare("gold");
       later(function () {
         document.body.classList.add("is-burst");
         startParticles("gold");
@@ -940,6 +1965,7 @@
       document.body.classList.add("is-reveal", "reveal-rainbow", "is-glint");
       revealEl.hidden = false;
       drawHint.textContent = "なにか、特別な気配がする…";
+      playFanfare("rainbow");
       later(function () {
         document.body.classList.add("is-cycle", "is-dim");
       }, 700);
@@ -967,6 +1993,7 @@
       document.body.classList.add("is-reveal", "reveal-secret", "is-gloom", "is-dim");
       revealEl.hidden = false;
       drawHint.textContent = "……なんだか、さえない気配";
+      playFanfare("gloom");
       later(function () {
         revealBanner.textContent = "大凶…";
         document.body.classList.add("is-banner");
@@ -978,6 +2005,7 @@
         drawHint.textContent = "ひびの向こうから、白い光が";
         startParticles("secret");
         danmakuMode = "secret";
+        playSakibare("secret");
       }, 1200);
       later(function () {
         revealBanner.textContent = "SECRET";
@@ -989,30 +2017,35 @@
 
     if (fortune.theme === "purple") {
       document.body.classList.add("reveal-purple");
-      drawHint.textContent = "ねこがおみくじをふっています…";
+      drawHint.textContent = "結果が出ます…";
+      playFanfare("purple");
       later(finishReveal, 1700);
       return;
     }
 
-    drawHint.textContent = "ねこがおみくじをふっています…";
+    drawHint.textContent = "結果が出ます…";
+    playFanfare("normal");
     later(finishReveal, 1700);
   }
 
   function draw() {
     if (drawing || !ready) return;
+    unlockAudio();
     askOrient();
     skippedReveal = false;
+    eggOpened = false;
     clearRevealTimers();
     clearRevealClasses();
     clearDanmaku();
+    stopTension();
     setDrawing(true);
     showDraw();
-    var boxRect = omikujiBox.getBoundingClientRect();
+    var machineRect = gachaEl.getBoundingClientRect();
     var hintRect = drawHint.getBoundingClientRect();
-    if (boxRect.top < 0 || hintRect.bottom > window.innerHeight) {
+    if (machineRect.top < 0 || hintRect.bottom > window.innerHeight) {
       drawHint.scrollIntoView({ block: "end", inline: "nearest" });
     }
-    playReveal(drawFortune());
+    playGacha(drawFortune());
   }
 
   function onSkip(event) {
@@ -1127,9 +2160,462 @@
     );
   }
 
+  function syncSoundToggle() {
+    if (!soundToggle) return;
+    soundToggle.setAttribute("aria-pressed", soundOn ? "true" : "false");
+    soundToggle.setAttribute("aria-label", soundOn ? "音を消す" : "音を出す");
+    soundToggle.textContent = soundOn ? "🔊" : "🔇";
+  }
+
+  function setSound(on) {
+    soundOn = Boolean(on);
+    try {
+      window.localStorage.setItem("neko-mikuji-sound", soundOn ? "on" : "off");
+    } catch (err) {}
+    if (masterGain && audioCtx) {
+      masterGain.gain.setTargetAtTime(soundOn ? 0.24 : 0, audioCtx.currentTime, 0.02);
+    }
+    if (!soundOn) {
+      cutSounds();
+      stopTension();
+    }
+    syncSoundToggle();
+  }
+
+  function unlockAudio() {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) {
+      audioCtx = new Ctx();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = soundOn ? 0.24 : 0;
+      masterGain.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
+  }
+
+  function trackNode(node) {
+    liveNodes.push(node);
+    node.onended = function () {
+      liveNodes = liveNodes.filter(function (item) {
+        return item !== node;
+      });
+    };
+  }
+
+  function cutSounds() {
+    liveNodes.forEach(function (node) {
+      try {
+        node.stop();
+      } catch (err) {}
+    });
+    liveNodes = [];
+  }
+
+  function canSound() {
+    return Boolean(soundOn && audioCtx && masterGain && audioCtx.state === "running");
+  }
+
+  function envGain(peak, attack, hold, release, when) {
+    var gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.0001, when);
+    gain.gain.exponentialRampToValueAtTime(peak, when + attack);
+    gain.gain.setValueAtTime(peak, when + attack + hold);
+    gain.gain.exponentialRampToValueAtTime(0.0001, when + attack + hold + release);
+    gain.connect(masterGain);
+    return gain;
+  }
+
+  function tone(type, freq, when, dur, peak, slideTo) {
+    if (!canSound()) return;
+    var osc = audioCtx.createOscillator();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, when);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, when + dur);
+    var gain = envGain(peak, 0.012, Math.max(0.01, dur * 0.35), Math.max(0.04, dur * 0.65), when);
+    osc.connect(gain);
+    osc.start(when);
+    osc.stop(when + dur + 0.05);
+    trackNode(osc);
+  }
+
+  function noiseBurst(when, dur, peak, hpFreq) {
+    if (!canSound()) return;
+    var length = Math.max(1, Math.floor(audioCtx.sampleRate * dur));
+    var buffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
+    var data = buffer.getChannelData(0);
+    var i;
+    for (i = 0; i < length; i += 1) data[i] = Math.random() * 2 - 1;
+    var src = audioCtx.createBufferSource();
+    src.buffer = buffer;
+    var filter = audioCtx.createBiquadFilter();
+    filter.type = "highpass";
+    filter.frequency.value = hpFreq || 400;
+    var gain = envGain(peak, 0.004, dur * 0.2, dur * 0.8, when);
+    src.connect(filter);
+    filter.connect(gain);
+    src.start(when);
+    src.stop(when + dur + 0.02);
+    trackNode(src);
+  }
+
+  function makeReverb() {
+    var seconds = 0.42;
+    var length = Math.floor(audioCtx.sampleRate * seconds);
+    var buffer = audioCtx.createBuffer(2, length, audioCtx.sampleRate);
+    var ch;
+    for (ch = 0; ch < 2; ch += 1) {
+      var data = buffer.getChannelData(ch);
+      var i;
+      for (i = 0; i < length; i += 1) {
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 2.4);
+      }
+    }
+    var conv = audioCtx.createConvolver();
+    conv.buffer = buffer;
+    return conv;
+  }
+
+  function buzz(pattern) {
+    if (!navigator.vibrate) return;
+    try {
+      navigator.vibrate(pattern);
+    } catch (err) {}
+  }
+
+  function playClunk() {
+    if (!canSound()) return;
+    var now = audioCtx.currentTime;
+    tone("sine", 92, now, 0.16, 0.55, 48);
+    tone("triangle", 180, now, 0.08, 0.22, 70);
+    noiseBurst(now, 0.07, 0.28, 180);
+  }
+
+  function playEggPop() {
+    if (!canSound()) return;
+    var now = audioCtx.currentTime;
+    tone("sine", 420, now, 0.16, 0.28, 760);
+    tone("triangle", 640, now + 0.02, 0.12, 0.12, 980);
+  }
+
+  function playEggBounce() {
+    if (!canSound()) return;
+    var now = audioCtx.currentTime;
+    tone("sine", 240, now, 0.09, 0.16, 160);
+  }
+
+  function stopTension() {
+    tensionNodes.forEach(function (node) {
+      try {
+        node.stop();
+      } catch (err) {}
+    });
+    tensionNodes = [];
+  }
+
+  function startTension(rank, ms) {
+    stopTension();
+    if (!canSound() || reduceMotion) return;
+    var rare = rank === "極大吉" ? 3 : rank === "超大吉" ? 2 : rank === "大吉" || rank === "大凶" ? 1 : 0;
+    var startHz = 280 + rare * 70;
+    var endHz = 520 + rare * 260;
+    var dur = Math.max(0.4, ms / 1000);
+    var now = audioCtx.currentTime;
+    var osc = audioCtx.createOscillator();
+    var wobble = audioCtx.createOscillator();
+    var wobbleGain = audioCtx.createGain();
+    var gain = audioCtx.createGain();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(startHz, now);
+    osc.frequency.exponentialRampToValueAtTime(endHz, now + dur);
+    wobble.type = "sine";
+    wobble.frequency.value = 5 + rare * 2;
+    wobbleGain.gain.value = 8 + rare * 6;
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.045 + rare * 0.012, now + 0.12);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    wobble.connect(wobbleGain);
+    wobbleGain.connect(osc.frequency);
+    osc.connect(gain);
+    gain.connect(masterGain);
+    osc.start(now);
+    wobble.start(now);
+    osc.stop(now + dur + 0.02);
+    wobble.stop(now + dur + 0.02);
+    tensionNodes = [osc, wobble];
+  }
+
+  function playCrack() {
+    if (!canSound()) return;
+    var now = audioCtx.currentTime;
+    noiseBurst(now, 0.12, 0.34, 900);
+    tone("square", 180, now, 0.08, 0.12, 90);
+    tone("sine", 720, now + 0.05, 0.18, 0.16, 1400);
+    noiseBurst(now + 0.08, 0.16, 0.18, 1400);
+  }
+
+  function playFanfare(kind) {
+    if (!canSound()) return;
+    var now = audioCtx.currentTime;
+    if (kind === "rainbow") {
+      [523, 659, 784, 1046, 1318].forEach(function (freq, index) {
+        tone("triangle", freq, now + index * 0.09, 0.28, 0.16);
+        tone("sine", freq * 2, now + index * 0.09, 0.18, 0.06);
+      });
+      return;
+    }
+    if (kind === "gold") {
+      [392, 523, 659, 784].forEach(function (freq, index) {
+        tone("triangle", freq, now + index * 0.1, 0.26, 0.15);
+      });
+      tone("sine", 1046, now + 0.42, 0.32, 0.1);
+      return;
+    }
+    if (kind === "gloom") {
+      tone("sine", 196, now, 0.55, 0.16, 146);
+      tone("triangle", 155, now + 0.08, 0.5, 0.1, 110);
+      return;
+    }
+    if (kind === "purple") {
+      tone("sine", 523, now, 0.16, 0.12);
+      tone("sine", 784, now + 0.12, 0.22, 0.12);
+      return;
+    }
+    tone("sine", 587, now, 0.14, 0.1);
+    tone("sine", 880, now + 0.1, 0.18, 0.09);
+  }
+
+  function playDanmakuPop() {
+    if (!canSound()) return;
+    var nowMs = Date.now();
+    if (nowMs - lastPopAt < 90) return;
+    lastPopAt = nowMs;
+    tone("sine", 880 + randomInt(220), audioCtx.currentTime, 0.045, 0.035, 1240);
+  }
+
+  function flashSakibare(max) {
+    if (!sakiFlash || reduceMotion) return;
+    sakiFlash.hidden = false;
+    sakiFlash.classList.remove("is-on", "is-max");
+    void sakiFlash.offsetWidth;
+    sakiFlash.classList.add("is-on");
+    if (max) sakiFlash.classList.add("is-max");
+    window.setTimeout(function () {
+      sakiFlash.classList.remove("is-on", "is-max");
+      sakiFlash.hidden = true;
+    }, max ? 460 : 320);
+  }
+
+  function playKyuiin(when, startHz, endHz, peak) {
+    if (!canSound()) return;
+    var dur = 0.35;
+    var square = audioCtx.createOscillator();
+    var saw = audioCtx.createOscillator();
+    var bell = audioCtx.createOscillator();
+    var shimmer = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    var bellGain = audioCtx.createGain();
+    var shimmerGain = audioCtx.createGain();
+    var reverb = makeReverb();
+    var wet = audioCtx.createGain();
+    square.type = "square";
+    saw.type = "sawtooth";
+    bell.type = "sine";
+    shimmer.type = "triangle";
+    square.frequency.setValueAtTime(startHz, when);
+    square.frequency.exponentialRampToValueAtTime(endHz, when + dur);
+    saw.frequency.setValueAtTime(startHz * 1.007, when);
+    saw.frequency.exponentialRampToValueAtTime(endHz * 0.993, when + dur);
+    bell.frequency.setValueAtTime(endHz * 1.5, when + dur * 0.62);
+    shimmer.frequency.setValueAtTime(endHz * 2.01, when);
+    shimmer.frequency.exponentialRampToValueAtTime(endHz * 2.4, when + dur);
+    gain.gain.setValueAtTime(0.0001, when);
+    gain.gain.exponentialRampToValueAtTime(peak, when + 0.018);
+    gain.gain.exponentialRampToValueAtTime(peak * 0.7, when + dur);
+    gain.gain.exponentialRampToValueAtTime(0.0001, when + dur + 0.22);
+    bellGain.gain.setValueAtTime(0.0001, when + dur * 0.55);
+    bellGain.gain.exponentialRampToValueAtTime(peak * 0.55, when + dur * 0.62);
+    bellGain.gain.exponentialRampToValueAtTime(0.0001, when + dur + 0.28);
+    shimmerGain.gain.setValueAtTime(0.0001, when);
+    shimmerGain.gain.exponentialRampToValueAtTime(peak * 0.22, when + 0.05);
+    shimmerGain.gain.exponentialRampToValueAtTime(0.0001, when + dur + 0.16);
+    wet.gain.value = 0.28;
+    square.connect(gain);
+    saw.connect(gain);
+    bell.connect(bellGain);
+    shimmer.connect(shimmerGain);
+    gain.connect(masterGain);
+    bellGain.connect(masterGain);
+    shimmerGain.connect(masterGain);
+    gain.connect(reverb);
+    bellGain.connect(reverb);
+    reverb.connect(wet);
+    wet.connect(masterGain);
+    square.start(when);
+    saw.start(when);
+    bell.start(when + dur * 0.55);
+    shimmer.start(when);
+    square.stop(when + dur + 0.28);
+    saw.stop(when + dur + 0.28);
+    bell.stop(when + dur + 0.32);
+    shimmer.stop(when + dur + 0.2);
+    trackNode(square);
+    trackNode(saw);
+    trackNode(bell);
+    trackNode(shimmer);
+  }
+
+  function playSakibare(kind) {
+    cutSounds();
+    stopTension();
+    flashSakibare(kind === "goku");
+    if (kind === "goku") buzz([70, 30, 80, 30, 140]);
+    else if (kind === "secret") buzz([64, 28, 120]);
+    else buzz([52, 28, 100]);
+    burstSakibareComments();
+    if (!canSound()) return;
+    var when = audioCtx.currentTime + 0.3;
+    if (kind === "goku") {
+      playKyuiin(when, 640, 3200, 0.42);
+      playKyuiin(when + 0.2, 820, 3800, 0.46);
+      return;
+    }
+    if (kind === "secret") {
+      playKyuiin(when, 600, 3000, 0.4);
+      return;
+    }
+    playKyuiin(when, 600, 3000, 0.36);
+  }
+
+  function hideEgg() {
+    if (!gachaEgg) return;
+    gachaEgg.hidden = true;
+    gachaEgg.className = "gacha-egg";
+    gachaEgg.removeAttribute("data-rank");
+  }
+
+  function resetGacha() {
+    gachaPhase = "";
+    eggOpened = false;
+    stopTension();
+    document.body.classList.remove("is-clunk");
+    if (gachaEl) gachaEl.classList.remove("is-pulled", "is-spring");
+    hideEgg();
+  }
+
+  function pullLeverVisual() {
+    if (!gachaEl) return;
+    gachaEl.classList.remove("is-spring");
+    gachaEl.classList.add("is-pulled");
+    document.body.classList.add("is-clunk");
+    later(function () {
+      gachaEl.classList.remove("is-pulled");
+      gachaEl.classList.add("is-spring");
+      document.body.classList.remove("is-clunk");
+    }, 180);
+    later(function () {
+      if (gachaEl) gachaEl.classList.remove("is-spring");
+    }, 640);
+  }
+
+  function showEgg(fortune) {
+    if (!gachaEgg || !pendingFortune) return;
+    gachaPhase = "egg";
+    gachaEgg.hidden = false;
+    gachaEgg.setAttribute("data-rank", fortune.rank);
+    gachaEgg.classList.add("is-in");
+    if (fortune.rank === "大吉" || fortune.rank === "大凶" || fortune.rank === "超大吉" || fortune.rank === "極大吉") {
+      gachaEgg.classList.add("is-rare");
+    }
+    if (fortune.rank === "超大吉" || fortune.rank === "極大吉") gachaEgg.classList.add("is-hype");
+    drawHint.textContent = "たまごをタップ";
+    startDanmaku(fortune, 4200, "egg");
+    playEggPop();
+    later(playEggBounce, 280);
+    later(playEggBounce, 520);
+    var wait = fortune.rank === "極大吉" ? 2100 : fortune.rank === "超大吉" ? 1800 : 1500;
+    later(function () {
+      if (gachaPhase !== "egg") return;
+      gachaEgg.classList.add("is-wait");
+      startTension(fortune.rank, wait);
+    }, 680);
+    later(openEgg, 680 + wait);
+  }
+
+  function openEgg() {
+    if (gachaPhase !== "egg" || eggOpened || !pendingFortune) return;
+    eggOpened = true;
+    gachaPhase = "crack";
+    stopTension();
+    if (gachaEgg) {
+      gachaEgg.classList.remove("is-wait");
+      gachaEgg.classList.add("is-crack");
+    }
+    playCrack();
+    buzz(22);
+    var fortune = pendingFortune;
+    later(function () {
+      playReveal(fortune);
+    }, reduceMotion ? 60 : 460);
+  }
+
+  function playGacha(fortune) {
+    pendingFortune = fortune;
+    gachaPhase = "pull";
+    hideEgg();
+    if (reduceMotion) {
+      later(function () {
+        playReveal(fortune);
+      }, 120);
+      return;
+    }
+    pullLeverVisual();
+    playClunk();
+    buzz(16);
+    var rare = fortune.rank === "極大吉" || fortune.rank === "超大吉";
+    if (rare) {
+      later(function () {
+        startDanmaku(fortune, 1600, "saki");
+        playSakibare(fortune.rank === "極大吉" ? "goku" : "cho");
+      }, 240);
+    }
+    later(function () {
+      showEgg(fortune);
+    }, fortune.rank === "極大吉" ? 1320 : rare ? 1180 : 640);
+  }
+
+  function onLeverDown(event) {
+    if (drawing || !ready) return;
+    unlockAudio();
+    leverDragging = true;
+    leverStartY = event.clientY;
+    if (gachaLever.setPointerCapture && event.pointerId != null) {
+      try {
+        gachaLever.setPointerCapture(event.pointerId);
+      } catch (err) {}
+    }
+  }
+
+  function onLeverMove(event) {
+    if (!leverDragging || drawing || !ready) return;
+    if (event.clientY - leverStartY > 26) {
+      leverDragging = false;
+      draw();
+    }
+  }
+
+  function onLeverUp(event) {
+    if (!leverDragging) return;
+    leverDragging = false;
+    if (drawing || !ready) return;
+    var dy = event.clientY - leverStartY;
+    if (dy > 16 || Math.abs(dy) < 12) draw();
+  }
+
   function start() {
     renderKittenRow();
     drawBtn.disabled = true;
+    if (gachaLever) gachaLever.disabled = true;
     fetch("fortunes.json")
       .then(function (res) {
         if (!res.ok) throw new Error("fortunes");
@@ -1139,12 +2625,14 @@
         fortunes = data;
         ready = catsReady() && Array.isArray(data.ranks);
         drawBtn.disabled = !ready;
+        if (gachaLever) gachaLever.disabled = !ready;
         loadError.hidden = ready;
         if (ready && debug.active) draw();
       })
       .catch(function () {
         ready = false;
         drawBtn.disabled = true;
+        if (gachaLever) gachaLever.disabled = true;
         loadError.hidden = false;
       });
   }
@@ -1153,7 +2641,26 @@
   againBtn.addEventListener("click", draw);
   shareBtn.addEventListener("click", share);
   document.addEventListener("pointerup", onSkip);
+  document.addEventListener("pointerdown", unlockAudio, { passive: true });
+  if (soundToggle) {
+    soundToggle.addEventListener("click", function (event) {
+      event.stopPropagation();
+      unlockAudio();
+      setSound(!soundOn);
+    });
+  }
+  if (gachaLever) {
+    gachaLever.addEventListener("pointerdown", onLeverDown);
+    gachaLever.addEventListener("pointermove", onLeverMove);
+    gachaLever.addEventListener("pointerup", onLeverUp);
+    gachaLever.addEventListener("pointercancel", onLeverUp);
+  }
+  if (eggBtn) eggBtn.addEventListener("click", openEgg);
+  syncSoundToggle();
   if (slip) {
+    slip.addEventListener("pointerdown", function () {
+      askOrient();
+    });
     slip.addEventListener("pointermove", onPointerTilt);
     slip.addEventListener("pointerleave", function () {
       tiltPointerAt = 0;
