@@ -272,8 +272,16 @@
       ctx.fill();
     }
     if (plan.goku && t >= 1.0 && t < 2.2) {
+      once("bgm-cut", function () {
+        if (window.NekoMikuji && window.NekoMikuji.setBgmMode) window.NekoMikuji.setBgmMode("silent", 0.03);
+      });
       once("heart", function () { sfx("heart"); });
       if (t > 1.55) once("glint", function () { sfx("glint"); });
+    }
+    if (plan.goku && t >= 2.2) {
+      once("bgm-duck", function () {
+        if (window.NekoMikuji && window.NekoMikuji.setBgmMode) window.NekoMikuji.setBgmMode("duck", 0.12);
+      });
     }
     if (plan.goku && t >= 2.2 && t < plan.introEnd + 0.7) {
       once("fire", function () { sfx("whoosh"); });

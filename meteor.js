@@ -214,6 +214,7 @@
     later(function () { skipArmed = true; }, 480);
     hideCameos();
     cameoPlan = null;
+    if (window.NekoMikuji && window.NekoMikuji.setBgmMode) window.NekoMikuji.setBgmMode("duck", 0.12);
     if (window.NekoCinema && window.NekoCinema.canPlay && window.NekoCinema.canPlay()) {
       if (layer) layer.hidden = false;
       liftCameoLayer();

@@ -80,6 +80,16 @@
   var compressor = null;
   var silentAudio = document.getElementById("ios-silent");
   var MASTER_LEVEL = 0.65;
+  var BGM_LEVEL = 0.15;
+  var BGM_DUCK = 0.045;
+  var bgmGain = null;
+  var bgmBuffer = null;
+  var bgmSource = null;
+  var bgmLoading = false;
+  var bgmMode = "full";
+  var bgmOffset = 0;
+  var bgmStartedAt = 0;
+  var bgmLoopTimer = 0;
   var liveNodes = [];
   var tensionNodes = [];
   var lastPopAt = 0;
@@ -1904,6 +1914,7 @@
     }
     againBtn.focus({ preventScroll: true });
     window.scrollTo(0, 0);
+    setBgmMode("full", 0.28);
     if (window.NekoZukan && typeof window.NekoZukan.record === "function") {
       window.NekoZukan.record(fortune);
     }
@@ -1949,6 +1960,7 @@
 
   function playReveal(fortune) {
     pendingFortune = fortune;
+    setBgmMode("duck", 0.1);
     hideEgg();
     armSkip();
     startDanmaku(fortune, 8000);
@@ -2192,10 +2204,122 @@
       cutSounds();
       stopTension();
       pauseSilentAudio();
+      stopBgm(true);
     } else {
       playSilentAudio();
+      startBgm();
     }
     syncSoundToggle();
+  }
+
+  function bgmTarget() {
+    if (!soundOn || document.visibilityState === "hidden") return 0;
+    if (bgmMode === "silent") return 0;
+    if (bgmMode === "duck") return BGM_DUCK;
+    return BGM_LEVEL;
+  }
+
+  function setBgmMode(mode, fade) {
+    bgmMode = mode || "full";
+    if (!bgmGain || !audioCtx) return;
+    var now = audioCtx.currentTime;
+    bgmGain.gain.cancelScheduledValues(now);
+    bgmGain.gain.setTargetAtTime(bgmTarget(), now, fade == null ? 0.16 : fade);
+  }
+
+  function ensureBgmGain() {
+    if (!audioCtx || !masterGain) return;
+    if (!bgmGain) {
+      bgmGain = audioCtx.createGain();
+      bgmGain.gain.value = 0;
+      bgmGain.connect(masterGain);
+    }
+  }
+
+  function stopBgm(resetOffset) {
+    if (bgmLoopTimer) {
+      window.clearTimeout(bgmLoopTimer);
+      bgmLoopTimer = 0;
+    }
+    if (bgmSource && audioCtx && bgmBuffer) {
+      bgmOffset = (bgmOffset + (audioCtx.currentTime - bgmStartedAt)) % bgmBuffer.duration;
+    }
+    if (bgmSource) {
+      try { bgmSource.stop(); } catch (err) {}
+      bgmSource = null;
+    }
+    if (resetOffset) bgmOffset = 0;
+    if (bgmGain && audioCtx) {
+      bgmGain.gain.cancelScheduledValues(audioCtx.currentTime);
+      bgmGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.04);
+    }
+  }
+
+  function scheduleBgmLoop() {
+    if (!bgmBuffer || !bgmSource) return;
+    var remain = bgmBuffer.duration - bgmOffset;
+    bgmLoopTimer = window.setTimeout(function () {
+      bgmLoopTimer = 0;
+      if (!bgmSource || !soundOn || document.visibilityState === "hidden") return;
+      bgmOffset = 0;
+      startBgmVoice(0.06);
+    }, Math.max(40, (remain - 0.06) * 1000));
+  }
+
+  function startBgmVoice(fadeIn) {
+    if (!audioCtx || !bgmBuffer || !bgmGain) return;
+    if (bgmLoopTimer) {
+      window.clearTimeout(bgmLoopTimer);
+      bgmLoopTimer = 0;
+    }
+    var src = audioCtx.createBufferSource();
+    var voice = audioCtx.createGain();
+    var now = audioCtx.currentTime;
+    var fade = fadeIn || 0.04;
+    src.buffer = bgmBuffer;
+    src.connect(voice);
+    voice.connect(bgmGain);
+    voice.gain.setValueAtTime(0.0001, now);
+    voice.gain.linearRampToValueAtTime(1, now + fade);
+    var endAt = now + Math.max(0.08, bgmBuffer.duration - bgmOffset);
+    voice.gain.setValueAtTime(1, Math.max(now + fade, endAt - 0.06));
+    voice.gain.linearRampToValueAtTime(0.0001, endAt);
+    src.start(now, bgmOffset);
+    src.stop(endAt + 0.02);
+    if (bgmSource) {
+      try { bgmSource.stop(now + fade); } catch (err) {}
+    }
+    bgmSource = src;
+    bgmStartedAt = now;
+    scheduleBgmLoop();
+  }
+
+  function startBgm() {
+    if (!soundOn || !audioCtx || !bgmBuffer || document.visibilityState === "hidden") return;
+    ensureBgmGain();
+    if (!bgmSource) startBgmVoice(0.2);
+    setBgmMode(bgmMode, 0.2);
+  }
+
+  function loadBgm() {
+    if (bgmBuffer || bgmLoading || !audioCtx) return;
+    bgmLoading = true;
+    fetch("bgm-oshogatsu.mp3")
+      .then(function (res) {
+        if (!res.ok) throw new Error("bgm");
+        return res.arrayBuffer();
+      })
+      .then(function (data) {
+        return audioCtx.decodeAudioData(data);
+      })
+      .then(function (decoded) {
+        bgmBuffer = decoded;
+        bgmLoading = false;
+        startBgm();
+      })
+      .catch(function () {
+        bgmLoading = false;
+      });
   }
 
   function setPlaybackSession() {
@@ -2261,6 +2385,9 @@
       }
       playSilentBuffer();
       resumeIfNeeded();
+      ensureBgmGain();
+      loadBgm();
+      startBgm();
     }
     if (soundOn) playSilentAudio();
   }
@@ -2539,6 +2666,10 @@
   }
 
   function playSakibare(kind) {
+    setBgmMode("silent", 0.03);
+    later(function () {
+      if (bgmMode === "silent") setBgmMode("duck", 0.12);
+    }, 320);
     cutSounds();
     stopTension();
     flashSakibare(kind === "goku");
@@ -2642,6 +2773,7 @@
       }, 120);
       return;
     }
+    setBgmMode("duck", 0.12);
     pullLeverVisual();
     playClunk();
     buzz(16);
@@ -2720,6 +2852,9 @@
     if (document.visibilityState === "visible") {
       resumeIfNeeded();
       if (soundOn) playSilentAudio();
+      startBgm();
+    } else {
+      stopBgm(false);
     }
   });
   if (soundToggle) {
@@ -2765,7 +2900,8 @@
       unlockAudio();
       if (!canSound()) return;
       tone(type, freq, audioCtx.currentTime, dur, peak, slideTo);
-    }
+    },
+    setBgmMode: setBgmMode
   };
   start();
 })();
