@@ -39,11 +39,11 @@
       <header class="masthead">
         <p class="eyebrow">むぎゅもぎゅのねこたちより</p>
         <h1>ねこみくじ</h1>
-        <button type="button" class="info-open" id="info-open" aria-expanded="false" aria-controls="info-sheet">ℹ️ ねこたち</button>
       </header>
 
       <section class="shrine" id="draw-panel" aria-labelledby="draw-title">
         <div class="box-wrap gacha-wrap">
+          <div class="cat-ring" id="cat-ring"></div>
           <div class="gacha" id="gacha">
             <div class="gacha-machine" id="gacha-machine">
               <img class="gacha-body" src="maneki-body.webp" width="500" height="500" alt="" />
@@ -183,24 +183,6 @@
       <p class="noscript">このおみくじは、JavaScriptをオンにすると引けます。</p>
     </noscript>
 
-    <div class="info-sheet" id="info-sheet" hidden>
-      <div class="info-card" role="dialog" aria-modal="true" aria-labelledby="info-title">
-        <header class="info-head">
-          <h2 id="info-title">ねこたち</h2>
-          <button type="button" class="info-close" id="info-close">閉じる</button>
-        </header>
-        <p class="lead" id="lead">七匹のねこが、今日のおみくじを引くよ</p>
-        <figure class="hero">
-          <picture>
-            <source srcset="hero.webp" type="image/webp" />
-            <img src="hero.png" width="1080" height="864" alt="絵馬の看板の下で寄り添うジル、シルバ、ハチ" />
-          </picture>
-        </figure>
-        <div class="kitten-row" id="kitten-row"></div>
-        <p class="note">ただのお楽しみ。ログイン不要です。</p>
-      </div>
-    </div>
-
     <div class="zukan" id="zukan" hidden>
       <div class="zukan-sheet" role="dialog" aria-modal="true" aria-labelledby="zukan-title">
         <header class="zukan-head">
@@ -212,7 +194,7 @@
         <div class="zukan-body" id="zukan-body"></div>
         <section class="zukan-transfer">
           <h3>引き継ぎコード</h3>
-          <p class="zukan-note">図鑑と天井の回数はこのブラウザに保存されます。本家と控えのサイトでは別々に残りますが、このコードはどちらでも使えます。読み込むと、天井の回数は多いほうを残します。</p>
+          <p class="zukan-note">ただのお楽しみ。ログイン不要です。図鑑と天井の回数はこのブラウザに保存されます。本家と控えのサイトでは別々に残りますが、このコードはどちらでも使えます。読み込むと、天井の回数は多いほうを残します。</p>
           <button type="button" class="zukan-export" id="zukan-export">コードをコピー</button>
           <p class="zukan-code" id="zukan-code" hidden></p>
           <label class="zukan-import-label" for="zukan-import">コードを貼り付けて読み込む</label>

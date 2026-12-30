@@ -329,6 +329,7 @@
         ctx.stroke();
         once("step" + step.stepIndex, function () {
           sfx(plan.secret ? "fizzle" : "chime", step.stepIndex);
+          if (window.NekoMikuji && window.NekoMikuji.catsReact) window.NekoMikuji.catsReact("step");
           if (step.color === "gold" || step.color === "rainbow") {
             if (window.NekoMikuji && window.NekoMikuji.playSakibare) {
               window.NekoMikuji.playSakibare(step.color === "rainbow" ? "goku" : "cho");

@@ -9,8 +9,19 @@
   var shareStatus = document.getElementById("share-status");
   var drawHint = document.getElementById("draw-hint");
   var loadError = document.getElementById("load-error");
-  var kittenRow = document.getElementById("kitten-row");
-  var lead = document.getElementById("lead");
+  var catRing = document.getElementById("cat-ring");
+  var catBubbleTimer = 0;
+  var catIdleTimer = 0;
+  var CAT_RING_ORDER = ["mashu", "niji", "chiffon", "kuro", "hachiware", "kijitora", "mocha"];
+  var CAT_INTRO = {
+    mashu: "がっしり頼れる、白いねこ",
+    niji: "オッドアイの白い子猫",
+    chiffon: "琥珀色の目の白いねこ",
+    kuro: "胸に銀色の毛並みがあるねこ",
+    hachiware: "ハチワレのねこ",
+    kijitora: "グレーの子猫",
+    mocha: "黄緑の目とカラフルな首輪のねこ"
+  };
   var slip = document.getElementById("slip");
   var slipTilt = document.getElementById("slip-tilt");
   var resultStage = document.getElementById("result-stage");
@@ -1547,33 +1558,93 @@
     );
   }
 
+  function playMeow() {
+    unlockAudio();
+    if (!canSound()) return;
+    var now = audioCtx.currentTime;
+    tone("sine", 680, now, 0.09, 0.07, 920);
+    tone("triangle", 520, now + 0.07, 0.12, 0.05, 340);
+  }
+
+  function hideCatBubble() {
+    if (!catRing) return;
+    var bubble = catRing.querySelector(".cat-bubble");
+    if (bubble) bubble.remove();
+  }
+
+  function showCatBubble(button, cat) {
+    hideCatBubble();
+    var bubble = document.createElement("p");
+    bubble.className = "cat-bubble";
+    bubble.textContent = cat.name + "「" + (CAT_INTRO[cat.id] || "よろしくにゃ") + "」";
+    button.appendChild(bubble);
+    if (catBubbleTimer) window.clearTimeout(catBubbleTimer);
+    catBubbleTimer = window.setTimeout(hideCatBubble, 2200);
+  }
+
+  function catsReact(kind) {
+    if (!catRing) return;
+    catRing.classList.remove("is-look", "is-cheer");
+    if (kind === "step" || kind === "cheer") {
+      void catRing.offsetWidth;
+      catRing.classList.add(kind === "cheer" ? "is-cheer" : "is-look");
+      window.setTimeout(function () {
+        catRing.classList.remove("is-look", "is-cheer");
+      }, kind === "cheer" ? 1400 : 700);
+    }
+  }
+
+  function scheduleCatIdle() {
+    if (catIdleTimer) window.clearTimeout(catIdleTimer);
+    if (!catRing || reduceMotion) return;
+    catIdleTimer = window.setTimeout(function () {
+      var buttons = catRing.querySelectorAll(".home-cat");
+      if (buttons.length) {
+        var pick = buttons[randomInt(buttons.length)];
+        var trick = randomInt(3) === 0 ? "is-hop" : randomInt(2) === 0 ? "is-blink" : "is-flick";
+        pick.classList.remove("is-hop", "is-blink", "is-flick");
+        void pick.offsetWidth;
+        pick.classList.add(trick);
+        window.setTimeout(function () {
+          pick.classList.remove(trick);
+        }, 520);
+      }
+      scheduleCatIdle();
+    }, 1600 + randomInt(1800));
+  }
+
   function renderKittenRow() {
-    kittenRow.replaceChildren();
-    cats.forEach(function (cat) {
-      var figure = document.createElement("figure");
+    if (!catRing) return;
+    catRing.replaceChildren();
+    CAT_RING_ORDER.forEach(function (id, index) {
+      var cat = null;
+      cats.forEach(function (item) {
+        if (item.id === id) cat = item;
+      });
+      if (!cat) return;
+      var button = document.createElement("button");
       var img = document.createElement("img");
-      var caption = document.createElement("figcaption");
+      button.type = "button";
+      button.className = "home-cat";
+      button.style.setProperty("--i", String(index));
+      button.setAttribute("aria-label", cat.name);
       img.src = homePose(cat);
-      img.alt = cat.name;
+      img.alt = "";
       img.width = 64;
       img.height = 64;
-      img.classList.add("is-illustration");
-      caption.textContent = cat.name;
-      figure.appendChild(img);
-      figure.appendChild(caption);
-      kittenRow.appendChild(figure);
-    });
-    if (cats.length) {
-      lead.replaceChildren();
-      cats.forEach(function (cat, index) {
-        if (index) {
-          lead.appendChild(document.createTextNode("と"));
-          lead.appendChild(document.createElement("wbr"));
-        }
-        lead.appendChild(document.createTextNode(cat.name));
+      button.appendChild(img);
+      button.addEventListener("pointerdown", function (event) {
+        event.stopPropagation();
       });
-      lead.appendChild(document.createTextNode("が、今日のおみくじを引くよ"));
-    }
+      button.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        playMeow();
+        showCatBubble(button, cat);
+      });
+      catRing.appendChild(button);
+    });
+    scheduleCatIdle();
   }
 
   function setDrawing(on) {
@@ -2974,6 +3045,8 @@
       gachaEgg.classList.add("is-rare");
     }
     if (fortune.rank === "超大吉" || fortune.rank === "極大吉") gachaEgg.classList.add("is-hype");
+    if (fortune.rank === "超大吉" || fortune.rank === "極大吉" || fortune.rank === "大凶") catsReact("cheer");
+    else catsReact("step");
     drawHint.textContent = "たまごをタップ";
     startDanmaku(fortune, 4200, "egg");
     playEggPop();
@@ -3016,6 +3089,7 @@
       return;
     }
     setBgmMode("duck", 0.12);
+    catsReact("step");
     pullLeverVisual();
     playClunk();
     buzz(16);
@@ -3085,22 +3159,6 @@
       });
   }
 
-  var infoSheet = document.getElementById("info-sheet");
-  var infoOpen = document.getElementById("info-open");
-  var infoClose = document.getElementById("info-close");
-  function setInfoOpen(open) {
-    if (!infoSheet) return;
-    infoSheet.hidden = !open;
-    if (infoOpen) infoOpen.setAttribute("aria-expanded", open ? "true" : "false");
-  }
-  if (infoOpen) infoOpen.addEventListener("click", function () { setInfoOpen(true); });
-  if (infoClose) infoClose.addEventListener("click", function () { setInfoOpen(false); });
-  if (infoSheet) {
-    infoSheet.addEventListener("click", function (event) {
-      if (event.target === infoSheet) setInfoOpen(false);
-    });
-  }
-
   drawBtn.addEventListener("click", draw);
   againBtn.addEventListener("click", function () {
     if (!debug.rank && nextIsPity()) {
@@ -3168,7 +3226,8 @@
       if (!canSound()) return;
       tone(type, freq, audioCtx.currentTime, dur, peak, slideTo);
     },
-    setBgmMode: setBgmMode
+    setBgmMode: setBgmMode,
+    catsReact: catsReact
   };
   window.NekoPity = {
     count: function () {

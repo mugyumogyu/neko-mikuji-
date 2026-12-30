@@ -271,6 +271,7 @@
           setColor(STEPS[step].color);
           pulse(step);
           sfx("step", step);
+          if (window.NekoMikuji && window.NekoMikuji.catsReact) window.NekoMikuji.catsReact("step");
           comments(fortune, [STEPS[step].rank + "色！", "まだ上がる？", "きたきた"]);
           if (STEPS[step].color === "gold" || STEPS[step].color === "rainbow") {
             if (window.NekoMikuji && window.NekoMikuji.playSakibare) {
