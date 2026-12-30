@@ -185,8 +185,31 @@
     if (cb) cb(fortune);
   }
 
+  var cameoPlan = null;
+
+  function maybeCameo(fortune, t, cinemaPlan) {
+    if (!fortune || !cinemaPlan) return;
+    if (!cameoPlan || cameoPlan.rank !== fortune.rank || cameoPlan.started !== cinemaPlan) {
+      cameoPlan = { rank: fortune.rank, started: cinemaPlan, picked: pickCameos(fortune.rank), shown: {} };
+    }
+    if (layer) layer.hidden = false;
+    var fallStart = cinemaPlan.introEnd;
+    if (cameoPlan.picked.star && !cameoPlan.shown.star && t > fallStart + 0.2) {
+      cameoPlan.shown.star = true;
+      runCameo("star", fortune);
+    }
+    if (cameoPlan.picked.alien && !cameoPlan.shown.alien && t > fallStart + 0.55) {
+      cameoPlan.shown.alien = true;
+      runCameo("alien", fortune);
+    }
+    if (cameoPlan.picked.ufo && !cameoPlan.shown.ufo && t > fallStart + 0.9) {
+      cameoPlan.shown.ufo = true;
+      runCameo("ufo", fortune);
+    }
+  }
+
   function play(fortune, done) {
-    if (!layer || !meteor || !fortune) {
+    if (!fortune) {
       if (done) done(fortune);
       return;
     }
@@ -197,6 +220,22 @@
     doneFn = done;
     later(function () { skipArmed = true; }, 480);
     hideCameos();
+    cameoPlan = null;
+    if (window.NekoCinema && window.NekoCinema.canPlay && window.NekoCinema.canPlay()) {
+      if (layer) layer.hidden = false;
+      document.body.classList.add("is-meteor");
+      if (meteor) meteor.hidden = true;
+      window.NekoCinema.play(fortune, function () {
+        if (meteor) meteor.hidden = false;
+        finish();
+      });
+      return;
+    }
+    if (!layer || !meteor) {
+      finish();
+      return;
+    }
+    meteor.hidden = false;
     layer.hidden = false;
     document.body.classList.add("is-meteor");
     var secret = fortune.rank === "大凶";
@@ -253,27 +292,41 @@
 
     later(function () {
       if (!playing) return;
+      var rareCinema = fortune.rank === "極大吉" || fortune.rank === "超大吉";
+      if (rareCinema && window.NekoCinema && window.NekoCinema.canPlay && window.NekoCinema.canPlay()) {
+        hideCameos();
+        if (layer) layer.hidden = true;
+        document.body.classList.remove("is-meteor-shake", "is-meteor");
+        if (window.NekoCinema.play(fortune, function () { finish(); })) return;
+      }
       meteor.classList.add(secret ? "is-fizzle" : "is-crash");
       sfx(secret ? "fizzle" : "crash");
       pulse(steps);
+      later(function () {
+        finish();
+      }, 420);
     }, crashAt);
-
-    later(function () {
-      finish();
-    }, endAt);
   }
 
   function skip() {
+    if (window.NekoCinema && window.NekoCinema.playing && window.NekoCinema.playing()) {
+      window.NekoCinema.skip();
+      return;
+    }
     if (!playing || !skipArmed) return;
     clearTimers();
     finish();
   }
 
-  window.NekoMeteor = { play: play, skip: skip };
+  window.NekoMeteor = { play: play, skip: skip, maybeCameo: maybeCameo, hideCameos: hideCameos };
 
   document.addEventListener("pointerup", function (event) {
     if (!playing) return;
     if (event.target && event.target.closest && event.target.closest("#sound-toggle, #zukan, .zukan-open")) return;
+    if (window.NekoCinema && window.NekoCinema.playing && window.NekoCinema.playing()) {
+      window.NekoCinema.skip();
+      return;
+    }
     skip();
   });
 })();
