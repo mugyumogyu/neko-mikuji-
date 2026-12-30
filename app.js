@@ -2645,16 +2645,15 @@
     pullLeverVisual();
     playClunk();
     buzz(16);
-    var rare = fortune.rank === "極大吉" || fortune.rank === "超大吉";
-    if (rare) {
-      later(function () {
-        startDanmaku(fortune, 1600, "saki");
-        playSakibare(fortune.rank === "極大吉" ? "goku" : "cho");
-      }, 240);
-    }
     later(function () {
-      showEgg(fortune);
-    }, fortune.rank === "極大吉" ? 1320 : rare ? 1180 : 640);
+      if (window.NekoMeteor && typeof window.NekoMeteor.play === "function") {
+        window.NekoMeteor.play(fortune, function () {
+          showEgg(fortune);
+        });
+      } else {
+        showEgg(fortune);
+      }
+    }, 280);
   }
 
   function onLeverDown(event) {
@@ -2754,8 +2753,18 @@
       unlockAudio();
       playFanfare(kind || "gold");
     },
+    playSakibare: function (kind) {
+      unlockAudio();
+      playSakibare(kind || "cho");
+    },
+    startDanmaku: startDanmaku,
     celebrateComments: function () {
       startDanmaku({ rank: "極大吉", cat: { name: "ねこ", id: "" } }, 2400, "result");
+    },
+    tone: function (type, freq, dur, peak, slideTo) {
+      unlockAudio();
+      if (!canSound()) return;
+      tone(type, freq, audioCtx.currentTime, dur, peak, slideTo);
     }
   };
   start();
