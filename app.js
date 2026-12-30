@@ -3159,6 +3159,9 @@
 
   function playGacha(fortune) {
     pendingFortune = fortune;
+    if (window.NekoPack && typeof window.NekoPack.preload === "function") {
+      window.NekoPack.preload(fortune);
+    }
     gachaPhase = "pull";
     hideEgg();
     if (reduceMotion) {

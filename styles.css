@@ -4858,24 +4858,40 @@ body.is-result .result-actions .zukan-open {
   position: absolute;
   width: min(68vw, 260px);
   height: min(92vw, 350px);
+  -webkit-perspective: 900px;
   perspective: 900px;
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
 }
 
 .pack-card[hidden] {
   display: none;
 }
 
+.pack-card-slide {
+  width: 100%;
+  height: 100%;
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+}
+
+.pack-card-slide.is-sliding {
+  animation: card-slide 0.42s ease both;
+}
+
 .pack-card-inner {
   position: relative;
   width: 100%;
   height: 100%;
+  -webkit-transform-style: preserve-3d;
   transform-style: preserve-3d;
+  -webkit-transform: translateZ(1px);
+  transform: translateZ(1px);
   transition: transform 0.55s ease;
-  animation: card-slide 0.42s ease both;
 }
 
 .pack-card-inner.is-flipped {
-  animation: none;
+  -webkit-transform: rotateY(180deg);
   transform: rotateY(180deg);
 }
 
@@ -4884,13 +4900,13 @@ body.is-result .result-actions .zukan-open {
   position: absolute;
   inset: 0;
   border-radius: 16px;
+  -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  overflow: hidden;
 }
 
 .tcg-back {
@@ -4901,6 +4917,8 @@ body.is-result .result-actions .zukan-open {
   color: #fff8ee;
   font-family: var(--font-mincho);
   letter-spacing: 0.12em;
+  -webkit-transform: translateZ(0.1px);
+  transform: translateZ(0.1px);
 }
 
 .tcg-back-paw {
@@ -4912,27 +4930,124 @@ body.is-result .result-actions .zukan-open {
 }
 
 .tcg-front-mini {
-  transform: rotateY(180deg);
-  background: #1a120e;
-  border: 4px solid #f3dd9a;
-  color: #fff8ee;
-  padding: 8px;
+  -webkit-transform: rotateY(180deg) translateZ(0.1px);
+  transform: rotateY(180deg) translateZ(0.1px);
+  background: linear-gradient(180deg, #4aa56a, #1f5c38);
+  border: 0;
+  padding: 0;
+}
+
+.tcg-front-mini[data-theme="rainbow"] {
+  background: linear-gradient(120deg, #ffd1e3, #ffe7a3, #c9f5cf, #c7e6ff, #e2d4ff);
+}
+.tcg-front-mini[data-theme="gold"] {
+  background: linear-gradient(180deg, #fff8dc, #f0d27a 52%, #d4af37);
+}
+.tcg-front-mini[data-theme="purple"] {
+  background: linear-gradient(180deg, #8a58c0, #4e2a78);
+}
+.tcg-front-mini[data-theme="red"] {
+  background: linear-gradient(180deg, #d2554a, #8b1e1e);
+}
+.tcg-front-mini[data-theme="green"] {
+  background: linear-gradient(180deg, #4aa56a, #1f5c38);
+}
+.tcg-front-mini[data-theme="blue"] {
+  background: linear-gradient(180deg, #4d82bc, #1e3f6e);
+}
+.tcg-front-mini[data-theme="yellow"] {
+  background: linear-gradient(180deg, #fff8d6, #f3dc73);
+}
+.tcg-front-mini[data-theme="white"] {
+  background: linear-gradient(180deg, #ffffff, #f1f1f1);
+}
+.tcg-front-mini[data-theme="secret"] {
+  background: linear-gradient(180deg, #2a2e38, #12141a 62%, #0b0c10);
 }
 
 .pack-card-inner:not(.is-flipped) .tcg-front-mini {
   visibility: hidden;
 }
 
-.tcg-front-mini img {
-  width: 78%;
-  height: 62%;
-  object-fit: contain;
+.pack-card-inner.is-flipped .tcg-back {
+  visibility: hidden;
 }
 
-.tcg-front-mini p,
-.tcg-front-mini strong {
+.pack-card[data-theme="rainbow"] { --rank-glow: #ff8ad4; --rank-line: #ffb3e0; }
+.pack-card[data-theme="gold"] { --rank-glow: #f0c14a; --rank-line: #f6de8a; }
+.pack-card[data-theme="purple"] { --rank-glow: #c9a0ff; --rank-line: #d7b8ff; }
+.pack-card[data-theme="red"] { --rank-glow: #ff8a7a; --rank-line: #ffb0a6; }
+.pack-card[data-theme="green"] { --rank-glow: #8ee0a8; --rank-line: #b6f0c6; }
+.pack-card[data-theme="yellow"] { --rank-glow: #f0d15a; --rank-line: #e6c24a; }
+.pack-card[data-theme="blue"] { --rank-glow: #8ec4ff; --rank-line: #b7dcff; }
+.pack-card[data-theme="secret"] { --rank-glow: #d7e4ff; --rank-line: #e7edf6; }
+.pack-card[data-theme="white"] { --rank-glow: #f4f4f4; --rank-line: #ffffff; }
+
+.pack-slip {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 8px 8px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 3px solid var(--rank-line, #f3dd9a);
+  box-shadow:
+    0 0 0 2px rgba(255, 248, 238, 0.28),
+    0 0 18px color-mix(in srgb, var(--rank-glow, #f3dd9a) 55%, transparent);
+}
+
+.pack-slip img {
+  width: auto;
+  height: 58%;
+  max-width: 92%;
+  object-fit: contain;
+  margin: auto 0 4px;
+}
+
+.pack-slip .slip-rank {
   margin: 0;
   text-align: center;
+  font-family: var(--font-mincho);
+  font-size: 1.35rem;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  color: inherit;
+}
+
+.pack-slip .pack-slip-name {
+  margin: 2px 0 0;
+  text-align: center;
+  font-family: var(--font-mincho);
+  font-size: 0.92rem;
+}
+
+.pack-slip .secret-badge {
+  margin: 2px 0 0;
+  font-size: 0.62rem;
+}
+
+.pack-slip.is-fullart img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  margin: 0;
+}
+
+.pack-slip.is-fullart .slip-rank,
+.pack-slip.is-fullart .tcg-stars,
+.pack-slip.is-fullart .pack-slip-name,
+.pack-slip.is-fullart .secret-badge {
+  position: relative;
+  z-index: 6;
+  color: #fff8ee;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
 }
 
 .pack-canvas {
@@ -5074,8 +5189,8 @@ body.is-pack .sound-toggle {
 }
 
 @keyframes card-slide {
-  from { transform: translateY(28px) scale(0.92); opacity: 0; }
-  to { transform: none; opacity: 1; }
+  from { transform: translateY(28px) scale(0.92); }
+  to { transform: none; }
 }
 
 @keyframes pack-hint-pulse {
@@ -5164,6 +5279,7 @@ body.is-pack .sound-toggle {
   .result-fx::before,
   .result-fx::after,
   .pack-foil,
+  .pack-card-slide,
   .pack-card-inner,
   .pack-hint,
   .pack-tap,

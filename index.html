@@ -19,7 +19,6 @@
     <meta name="twitter:description" content="ジル、シルバ、ハチ、マッシュ、シフォン、ニジ、モカが今日のおみくじを引く、ログイン不要のねこみくじ。" />
     <meta name="twitter:image" content="https://mugyumogyu.github.io/neko-mikuji-/og.jpg" />
     <link rel="canonical" href="https://mugyumogyu.github.io/neko-mikuji-/" />
-    <title>ねこみくじ</title>
     <script>
       (function () {
         var path = location.pathname;
@@ -28,6 +27,7 @@
         }
       })();
     </script>
+    <title>ねこみくじ</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
   </head>
@@ -186,12 +186,14 @@
         <div class="pack-tear" id="pack-tear" aria-hidden="true"></div>
       </div>
       <div class="pack-card" id="pack-card" hidden>
-        <div class="pack-card-inner" id="pack-card-inner">
-          <div class="tcg-back" aria-hidden="true">
-            <span class="tcg-back-paw"></span>
-            <strong>ねこみくじ</strong>
+        <div class="pack-card-slide" id="pack-card-slide">
+          <div class="pack-card-inner" id="pack-card-inner">
+            <div class="tcg-back" aria-hidden="true">
+              <span class="tcg-back-paw"></span>
+              <strong>ねこみくじ</strong>
+            </div>
+            <div class="tcg-front-mini" id="pack-card-front" aria-hidden="true"></div>
           </div>
-          <div class="tcg-front-mini" id="pack-card-front" aria-hidden="true"></div>
         </div>
       </div>
       <canvas class="pack-canvas" id="pack-canvas" aria-hidden="true"></canvas>

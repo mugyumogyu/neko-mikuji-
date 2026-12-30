@@ -7,6 +7,7 @@
   var lid = document.getElementById("pack-lid");
   var tear = document.getElementById("pack-tear");
   var card = document.getElementById("pack-card");
+  var slide = document.getElementById("pack-card-slide");
   var inner = document.getElementById("pack-card-inner");
   var front = document.getElementById("pack-card-front");
   var canvas = document.getElementById("pack-canvas");
@@ -25,6 +26,10 @@
   var raf = 0;
   var lastTearSound = 0;
   var lastX = 0;
+  var artReady = null;
+  var decodedArt = null;
+  var flipTimer = 0;
+  var finishTimer = 0;
 
   function sfx(kind) {
     if (window.NekoMikuji && typeof window.NekoMikuji.playPack === "function") {
@@ -93,25 +98,105 @@
     front.innerHTML = "";
     front.removeAttribute("data-theme");
     front.setAttribute("aria-hidden", "true");
+    if (card) card.removeAttribute("data-theme");
+  }
+
+  function artSrc(fortune) {
+    if (!fortune) return "";
+    return fortune.special ? fortune.special.src : fortune.pose;
+  }
+
+  function preloadArt(fortune) {
+    var src = artSrc(fortune);
+    decodedArt = null;
+    if (!src) return Promise.resolve();
+    var img = new Image();
+    img.src = src;
+    var ready = img.decode ? img.decode() : new Promise(function (resolve, reject) {
+      img.onload = resolve;
+      img.onerror = reject;
+    });
+    artReady = ready.then(function () {
+      decodedArt = img;
+      return img;
+    }).catch(function () {
+      decodedArt = img;
+      return img;
+    });
+    return artReady;
+  }
+
+  function clearRevealTimers() {
+    if (flipTimer) window.clearTimeout(flipTimer);
+    if (finishTimer) window.clearTimeout(finishTimer);
+    flipTimer = 0;
+    finishTimer = 0;
+  }
+
+  function rarityStars(rank) {
+    if (rank === "極大吉" || rank === "大凶") return "★★★★★";
+    if (rank === "超大吉") return "★★★★";
+    if (rank === "大吉") return "★★★";
+    if (rank === "中吉" || rank === "吉") return "★★";
+    return "★";
+  }
+
+  function addLayer(parent, className) {
+    var layer = document.createElement("div");
+    layer.className = className;
+    layer.setAttribute("aria-hidden", "true");
+    parent.appendChild(layer);
   }
 
   function fillFront(fortune) {
     if (!front || !fortune) return;
     var art = fortune.special ? fortune.special.src : fortune.pose;
     var title = fortune.special ? fortune.special.title : fortune.cat.name;
+    var slip = document.createElement("article");
     front.innerHTML = "";
-    front.setAttribute("data-theme", fortune.theme);
+    front.removeAttribute("data-theme");
     front.removeAttribute("aria-hidden");
-    var img = document.createElement("img");
+    if (card) card.setAttribute("data-theme", fortune.theme || "green");
+    slip.className = "slip tcg pack-slip is-holo";
+    slip.setAttribute("data-theme", fortune.theme || "green");
+    slip.setAttribute("data-rank", fortune.rank);
+    if (fortune.theme === "gold") slip.classList.add("is-gacha-gold");
+    if (fortune.theme === "rainbow") slip.classList.add("is-gacha-rainbow");
+    if (fortune.theme === "purple") slip.classList.add("is-gacha-purple");
+    if (fortune.theme === "secret") slip.classList.add("is-gacha-secret");
+    if (fortune.special) slip.classList.add("is-special", "is-fullart");
+    if (fortune.rank === "大凶" && fortune.variant === 3) slip.classList.add("is-ghost-secret");
+    addLayer(slip, "slip-holo");
+    addLayer(slip, "slip-emboss");
+    addLayer(slip, "slip-glare");
+    addLayer(slip, "slip-shine");
+    addLayer(slip, "slip-sparkles");
+    addLayer(slip, "slip-foil");
+    front.setAttribute("data-theme", fortune.theme || "green");
+    var img = decodedArt ? decodedArt.cloneNode(false) : document.createElement("img");
     img.src = art;
     img.alt = "";
+    img.decoding = "sync";
     var rank = document.createElement("p");
+    rank.className = "slip-rank";
     rank.textContent = fortune.rank === "大凶" ? "大凶 SECRET" : fortune.rank;
+    var stars = document.createElement("p");
+    stars.className = "tcg-stars";
+    stars.textContent = rarityStars(fortune.rank);
     var name = document.createElement("strong");
+    name.className = "pack-slip-name";
     name.textContent = title;
-    front.appendChild(img);
-    front.appendChild(rank);
-    front.appendChild(name);
+    slip.appendChild(img);
+    slip.appendChild(rank);
+    slip.appendChild(stars);
+    slip.appendChild(name);
+    if (fortune.rank === "大凶") {
+      var badge = document.createElement("p");
+      badge.className = "secret-badge";
+      badge.textContent = "SECRET";
+      slip.appendChild(badge);
+    }
+    front.appendChild(slip);
   }
 
   function clearHideTimer() {
@@ -183,6 +268,7 @@
     if (!playing) return;
     playing = false;
     clearHideTimer();
+    clearRevealTimers();
     if (scene) scene.hidden = true;
     document.body.classList.remove("is-pack", "is-pack-open", "is-pack-tearing");
     if (scene) scene.classList.remove("is-pack-rainbow", "is-pack-gold");
@@ -194,6 +280,28 @@
     doneFn = null;
     fortuneRef = null;
     if (cb) cb(fortune);
+  }
+
+  function startRevealMotion() {
+    if (!playing || !torn) return;
+    if (card) card.hidden = false;
+    if (inner) inner.classList.remove("is-flipped");
+    if (slide) slide.classList.remove("is-sliding");
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () {
+        if (!playing || !torn) return;
+        if (slide) slide.classList.add("is-sliding");
+        sfx("slide");
+        clearRevealTimers();
+        flipTimer = window.setTimeout(function () {
+          flipTimer = 0;
+          if (front) front.removeAttribute("aria-hidden");
+          if (inner) inner.classList.add("is-flipped");
+          sfx("flip");
+        }, reduceMotion ? 40 : 420);
+        finishTimer = window.setTimeout(finish, reduceMotion ? 120 : 1280);
+      });
+    });
   }
 
   function revealCard() {
@@ -208,15 +316,13 @@
       spawn(rect.left + rect.width * 0.7, rect.top + 18, 28);
     }
     document.body.classList.add("is-pack-open");
-    if (card) card.hidden = false;
     if (inner) inner.classList.remove("is-flipped");
-    sfx("slide");
-    window.setTimeout(function () {
+    (artReady || preloadArt(fortuneRef)).then(function () {
       fillFront(fortuneRef);
-      if (inner) inner.classList.add("is-flipped");
-      sfx("flip");
-    }, reduceMotion ? 40 : 420);
-    window.setTimeout(finish, reduceMotion ? 120 : 1280);
+      if (front) front.setAttribute("aria-hidden", "true");
+      var shown = front && front.querySelector("img");
+      if (shown && shown.decode) return shown.decode().catch(function () {});
+    }).then(startRevealMotion);
   }
 
   function onPointerDown(event) {
@@ -275,7 +381,10 @@
     bits = [];
     setTear(0);
     clearFront();
+    clearRevealTimers();
+    preloadArt(fortune);
     if (card) card.hidden = true;
+    if (slide) slide.classList.remove("is-sliding");
     if (inner) inner.classList.remove("is-flipped");
     scene.hidden = false;
     scene.removeAttribute("data-theme");
@@ -323,5 +432,5 @@
     if (playing) sizeCanvas();
   });
 
-  window.NekoPack = { play: play, skip: skip, playing: function () { return playing; } };
+  window.NekoPack = { play: play, skip: skip, preload: preloadArt, playing: function () { return playing; } };
 })();
